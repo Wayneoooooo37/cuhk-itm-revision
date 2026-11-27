@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOTE 5110 · Revision</title>
+<style>
+  :root {
+    --ink: #111;
+    --muted: #333;
+    --rule: #111;
+    --paper: #fff;
+    --desk: #f2f2f2;
+    --bar: #fff;
+    --bar-text: #111;
+    --mark: #fff4bf;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: Calibri, "Segoe UI", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--desk);
+    height: 100%;
+    overflow: hidden;
+  }
+  button, input { font-family: inherit; }
+  .bar {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    background: #fff;
+    color: #111;
+    border-bottom: 1px solid #ccc;
+  }
+  .brand { font-weight: 700; margin-right: 6px; white-space: nowrap; }
+  .brand small { display: block; font-weight: 400; color: #444; font-size: 12px; }
+  .tabs { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; }
+  .tabs button {
+    border: 1px solid #ccc;
+    background: #fff;
+    color: #111;
+    padding: 4px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tabs button.on { border-color: #111; font-weight: 700; }
+  .pager, .printbtn {
+    border: 1px solid #ccc;
+    background: #fff;
+    color: #111;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .pager:disabled { opacity: 0.35; cursor: default; }
+  .loc { min-width: 148px; text-align: right; font-size: 13px; color: #222; }
+  .hint {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    background: #fff;
+    color: #333;
+    font-size: 13px;
+    border-bottom: 1px solid #ddd;
+  }
+  #view-concepts, #view-lesson { height: calc(100% - 74px); }
+  #view-concepts {
+    display: grid;
+    place-items: start center;
+    overflow: auto;
+    background: #e6e6e6;
+    padding: 10px 8px 18px;
+  }
+  #view-lesson {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 210mm);
+    min-height: 0;
+  }
+  #view-concepts[hidden], #view-lesson[hidden] { display: none !important; }
+  #pdf-pane {
+    min-width: 0;
+    background: #e6e6e6;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #ccc;
+  }
+  #deck { flex: 1; width: 100%; border: 0; background: #e6e6e6; }
+  #stage-lesson {
+    min-width: 0;
+    overflow: auto;
+    background: #e6e6e6;
+    padding: 10px 8px 18px;
+    container-type: inline-size;
+    container-name: stage;
+  }
+  .sheet {
+    width: min(210mm, 100%);
+    height: auto;
+    background: #fff;
+    color: #111;
+    font-family: Calibri, "Segoe UI", Arial, sans-serif;
+    font-size: 12pt;
+    line-height: 1.15;
+    padding: 8mm 9mm 7mm;
+    display: none;
+    flex-direction: column;
+  }
+  .sheet.active { display: flex; }
+  .mast { display: none; }
+  .foot {
+    border-top: 1pt solid #111;
+    padding-top: 1mm;
+    margin-top: 2mm;
+    font-size: 12pt;
+    color: #111;
+  }
+  .foot-row { display: flex; justify-content: space-between; gap: 8px; }
+  .guide { margin-top: 0.4mm; }
+  h1 {
+    font-family: Calibri, "Segoe UI", Arial, sans-serif;
+    font-size: 12pt;
+    line-height: 1.15;
+    font-weight: 700;
+    text-align: center;
+    margin: 0 0 2mm;
+  }
+  .sheet-body { overflow: visible; }
+  .cols { columns: 2; column-gap: 7mm; }
+  @container stage (max-width: 760px) {
+    .cols { columns: 1; }
+  }
+  h2 {
+    font-size: 12pt;
+    line-height: 1.15;
+    font-weight: 700;
+    margin: 1.8mm 0 0.2mm;
+    break-after: avoid;
+  }
+  .cols h2:first-child { margin-top: 0; }
+  p { margin: 0; }
+  .block { cursor: pointer; }
+  .block.on { background: var(--mark); }
+  .block:hover { background: #f7f7f7; }
+  .block.on:hover { background: var(--mark); }
+  button.concept {
+    font: inherit;
+    font-size: 12pt;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  button.concept:hover { background: var(--mark); }
+  .lesson-block { margin: 0 0 1.4mm; }
+  .eq { font-variant-numeric: tabular-nums; }
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+    html, body { height: auto; overflow: visible; background: white; }
+    .bar, .hint, #pdf-pane { display: none !important; }
+    #view-concepts, #view-lesson {
+      display: block !important;
+      height: auto;
+      overflow: visible;
+      background: white;
+      padding: 0;
+    }
+    #stage-lesson { display: block; padding: 0; overflow: visible; background: white; }
+    .sheet { display: none !important; transform: none !important; margin: 0 !important; width: 210mm !important; height: 297mm !important; padding: 8mm 9mm 7mm !important; }
+    .sheet.print-me {
+      display: flex !important;
+      position: relative;
+      left: 0;
+      top: 0;
+    }
+    .sheet.print-me .sheet-body { flex: 1; min-height: 0; overflow: hidden; }
+    .sheet.print-me .cols { columns: 2 !important; height: 100%; }
+    .block.on, .block:hover { background: transparent !important; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">DOTE 5110<small>Statistical Analysis · Chiu Yu Ko</small></div>
+  <nav class="tabs" id="tabs">
+    <button type="button" data-tab="concepts" class="on">Concepts</button>
+    <button type="button" data-tab="1">L1 Data</button>
+    <button type="button" data-tab="2">L2 EDA</button>
+    <button type="button" data-tab="3">L3 Inference</button>
+    <button type="button" data-tab="4">L4 Regression</button>
+    <button type="button" data-tab="5">L5 Multiple reg.</button>
+    <button type="button" data-tab="6">L6 Prediction</button>
+    <button type="button" data-tab="7">L7 Causality</button>
+    <button type="button" data-tab="8">L8 DAGs</button>
+  </nav>
+  <button type="button" class="pager" id="prev" disabled>Prev</button>
+  <button type="button" class="pager" id="next" disabled>Next</button>
+  <div class="loc" id="loc">Concept index</div>
+  <button type="button" class="printbtn" id="print" title="Prints this sheet at 12 pt on one A4. In the print dialog set margins to None and scale to 100%.">Print this A4</button>
+</header>
+<div class="hint" id="hint">Concept index is one A4 page at 12 pt. Click a concept to open the original slides on the left and the matching summary on the right.</div>
+
+<div id="view-concepts">
+  <article class="sheet active" id="sheet-concepts" data-lesson="concepts">
+    <div class="mast"><span>DOTE 5110 · Statistical Analysis · 2026</span><span>Lessons 1–8</span></div>
+    <h1>Statistical Analysis &amp; Summary Cheat Sheet</h1>
+    <div class="sheet-body">
+      <div class="cols">
+        <section class="lesson-block">
+          <h2>1. Origins of Data and Preparation</h2>
+          <p>
+            <button class="concept" data-lesson="1" data-page="9" data-block="l1-structure">Data table</button> ·
+            <button class="concept" data-lesson="1" data-page="10" data-block="l1-structure">Storage formats</button> ·
+            <button class="concept" data-lesson="1" data-page="11" data-block="l1-structure">Cross-section</button> ·
+            <button class="concept" data-lesson="1" data-page="11" data-block="l1-structure">Time series</button> ·
+            <button class="concept" data-lesson="1" data-page="11" data-block="l1-structure">Panel</button> ·
+            <button class="concept" data-lesson="1" data-page="19" data-block="l1-quality">Meaning</button> ·
+            <button class="concept" data-lesson="1" data-page="19" data-block="l1-quality">Validity</button> ·
+            <button class="concept" data-lesson="1" data-page="19" data-block="l1-quality">Reliability</button> ·
+            <button class="concept" data-lesson="1" data-page="19" data-block="l1-quality">Comparability</button> ·
+            <button class="concept" data-lesson="1" data-page="19" data-block="l1-quality">Coverage</button> ·
+            <button class="concept" data-lesson="1" data-page="19" data-block="l1-quality">Selection</button> ·
+            <button class="concept" data-lesson="1" data-page="20" data-block="l1-quality">Data documentation</button> ·
+            <button class="concept" data-lesson="1" data-page="21" data-block="l1-quality">Collection channels</button> ·
+            <button class="concept" data-lesson="1" data-page="22" data-block="l1-sample">Population</button> ·
+            <button class="concept" data-lesson="1" data-page="22" data-block="l1-sample">Sample</button> ·
+            <button class="concept" data-lesson="1" data-page="22" data-block="l1-sample">Random sampling</button> ·
+            <button class="concept" data-lesson="1" data-page="23" data-block="l1-sample">Benchmarking</button> ·
+            <button class="concept" data-lesson="1" data-page="25" data-block="l1-sample">Coverage bias</button> ·
+            <button class="concept" data-lesson="1" data-page="25" data-block="l1-sample">Nonresponse</button> ·
+            <button class="concept" data-lesson="1" data-page="24" data-block="l1-sample">Selection bias</button> ·
+            <button class="concept" data-lesson="1" data-page="31" data-block="l1-big">Four Vs</button> ·
+            <button class="concept" data-lesson="1" data-page="32" data-block="l1-big">GIGO</button> ·
+            <button class="concept" data-lesson="1" data-page="33" data-block="l1-big">GIBGO</button> ·
+            <button class="concept" data-lesson="1" data-page="35" data-block="l1-scale">Nominal</button> ·
+            <button class="concept" data-lesson="1" data-page="35" data-block="l1-scale">Ordinal</button> ·
+            <button class="concept" data-lesson="1" data-page="35" data-block="l1-scale">Interval</button> ·
+            <button class="concept" data-lesson="1" data-page="35" data-block="l1-scale">Ratio</button> ·
+            <button class="concept" data-lesson="1" data-page="36" data-block="l1-scale">Wrangling steps</button> ·
+            <button class="concept" data-lesson="1" data-page="37" data-block="l1-tidy">Tidy data</button> ·
+            <button class="concept" data-lesson="1" data-page="43" data-block="l1-tidy">Unique identifier</button> ·
+            <button class="concept" data-lesson="1" data-page="49" data-block="l1-tidy">Long format</button> ·
+            <button class="concept" data-lesson="1" data-page="49" data-block="l1-tidy">Wide format</button> ·
+            <button class="concept" data-lesson="1" data-page="60" data-block="l1-tidy">Relational keys</button> ·
+            <button class="concept" data-lesson="1" data-page="73" data-block="l1-tidy">Join types</button> ·
+            <button class="concept" data-lesson="1" data-page="94" data-block="l1-clean">Cleaning problems</button> ·
+            <button class="concept" data-lesson="1" data-page="96" data-block="l1-clean">Reproducible pipeline</button> ·
+            <button class="concept" data-lesson="1" data-page="101" data-block="l1-clean">Filenames</button> ·
+            <button class="concept" data-lesson="1" data-page="103" data-block="l1-clean">80/20 rule</button>
+          </p>
+        </section>
+        <section class="lesson-block">
+          <h2>2. EDA and Association</h2>
+          <p>
+            <button class="concept" data-lesson="2" data-page="7" data-block="l2-eda">Exploratory data analysis</button> ·
+            <button class="concept" data-lesson="2" data-page="8" data-block="l2-eda">Graphical vs numerical EDA</button> ·
+            <button class="concept" data-lesson="2" data-page="10" data-block="l2-eda">Distribution</button> ·
+            <button class="concept" data-lesson="2" data-page="10" data-block="l2-eda">Frequency</button> ·
+            <button class="concept" data-lesson="2" data-page="19" data-block="l2-graph">Histogram</button> ·
+            <button class="concept" data-lesson="2" data-page="19" data-block="l2-graph">Bin width</button> ·
+            <button class="concept" data-lesson="2" data-page="12" data-block="l2-graph">Graph design</button> ·
+            <button class="concept" data-lesson="2" data-page="14" data-block="l2-graph">Table design</button> ·
+            <button class="concept" data-lesson="2" data-page="70" data-block="l2-graph">Density plot</button> ·
+            <button class="concept" data-lesson="2" data-page="39" data-block="l2-stats">Central tendency</button> ·
+            <button class="concept" data-lesson="2" data-page="39" data-block="l2-stats">Dispersion</button> ·
+            <button class="concept" data-lesson="2" data-page="40" data-block="l2-stats">Mean, variance, SD, IQR</button> ·
+            <button class="concept" data-lesson="2" data-page="44" data-block="l2-stats">Skewness and kurtosis</button> ·
+            <button class="concept" data-lesson="2" data-page="45" data-block="l2-stats">Boxplot</button> ·
+            <button class="concept" data-lesson="2" data-page="47" data-block="l2-stats">Violin plot</button> ·
+            <button class="concept" data-lesson="2" data-page="83" data-block="l2-prob">Probability</button> ·
+            <button class="concept" data-lesson="2" data-page="84" data-block="l2-prob">Random variable</button> ·
+            <button class="concept" data-lesson="2" data-page="86" data-block="l2-prob">Bernoulli</button> ·
+            <button class="concept" data-lesson="2" data-page="87" data-block="l2-prob">Binomial</button> ·
+            <button class="concept" data-lesson="2" data-page="88" data-block="l2-prob">Uniform</button> ·
+            <button class="concept" data-lesson="2" data-page="89" data-block="l2-prob">Normal</button> ·
+            <button class="concept" data-lesson="2" data-page="90" data-block="l2-prob">Lognormal</button> ·
+            <button class="concept" data-lesson="2" data-page="91" data-block="l2-prob">Pareto</button> ·
+            <button class="concept" data-lesson="2" data-page="94" data-block="l2-assoc">Description</button> ·
+            <button class="concept" data-lesson="2" data-page="94" data-block="l2-assoc">Prediction</button> ·
+            <button class="concept" data-lesson="2" data-page="94" data-block="l2-assoc">Causality</button> ·
+            <button class="concept" data-lesson="2" data-page="95" data-block="l2-assoc">Conditional expectation</button> ·
+            <button class="concept" data-lesson="2" data-page="138" data-block="l2-assoc">Binned scatter</button> ·
+            <button class="concept" data-lesson="2" data-page="149" data-block="l2-corr">Covariance</button> ·
+            <button class="concept" data-lesson="2" data-page="159" data-block="l2-corr">Correlation</button> ·
+            <button class="concept" data-lesson="2" data-page="167" data-block="l2-corr">Correlation and causation</button> ·
+            <button class="concept" data-lesson="2" data-page="170" data-block="l2-rules">Latent variable</button> ·
+            <button class="concept" data-lesson="2" data-page="170" data-block="l2-rules">Proxy variable</button> ·
+            <button class="concept" data-lesson="2" data-page="171" data-block="l2-rules">Probability rules</button> ·
+            <button class="concept" data-lesson="2" data-page="171" data-block="l2-rules">Bayes’ rule</button>
+          </p>
+        </section>
+        <section class="lesson-block">
+          <h2>3. Inference and Hypothesis Tests</h2>
+          <p>
+            <button class="concept" data-lesson="3" data-page="7" data-block="l3-infer">Statistical inference</button> ·
+            <button class="concept" data-lesson="3" data-page="7" data-block="l3-infer">External validity</button> ·
+            <button class="concept" data-lesson="3" data-page="8" data-block="l3-ci">Point estimate</button> ·
+            <button class="concept" data-lesson="3" data-page="21" data-block="l3-ci">Confidence interval</button> ·
+            <button class="concept" data-lesson="3" data-page="19" data-block="l3-ci">Sampling distribution</button> ·
+            <button class="concept" data-lesson="3" data-page="20" data-block="l3-ci">Standard error</button> ·
+            <button class="concept" data-lesson="3" data-page="23" data-block="l3-ci">Two-SD rule</button> ·
+            <button class="concept" data-lesson="3" data-page="48" data-block="l3-prop">Law of large numbers</button> ·
+            <button class="concept" data-lesson="3" data-page="49" data-block="l3-prop">Central limit theorem</button> ·
+            <button class="concept" data-lesson="3" data-page="29" data-block="l3-resample">Subsampling</button> ·
+            <button class="concept" data-lesson="3" data-page="29" data-block="l3-resample">Bootstrap</button> ·
+            <button class="concept" data-lesson="3" data-page="32" data-block="l3-resample">Percentile interval</button> ·
+            <button class="concept" data-lesson="3" data-page="45" data-block="l3-prop">Unbiasedness</button> ·
+            <button class="concept" data-lesson="3" data-page="45" data-block="l3-prop">Root-n convergence</button> ·
+            <button class="concept" data-lesson="3" data-page="52" data-block="l3-hyp">Null hypothesis</button> ·
+            <button class="concept" data-lesson="3" data-page="54" data-block="l3-hyp">Alternative hypothesis</button> ·
+            <button class="concept" data-lesson="3" data-page="56" data-block="l3-hyp">Type I error</button> ·
+            <button class="concept" data-lesson="3" data-page="56" data-block="l3-hyp">Type II error</button> ·
+            <button class="concept" data-lesson="3" data-page="58" data-block="l3-hyp">Significance level</button> ·
+            <button class="concept" data-lesson="3" data-page="67" data-block="l3-hyp">Power</button> ·
+            <button class="concept" data-lesson="3" data-page="59" data-block="l3-test">Test statistic</button> ·
+            <button class="concept" data-lesson="3" data-page="60" data-block="l3-test">Critical value</button> ·
+            <button class="concept" data-lesson="3" data-page="61" data-block="l3-test">P-value</button> ·
+            <button class="concept" data-lesson="3" data-page="65" data-block="l3-test">One-sample t-test</button> ·
+            <button class="concept" data-lesson="3" data-page="69" data-block="l3-two">Paired difference</button> ·
+            <button class="concept" data-lesson="3" data-page="81" data-block="l3-two">Two-sample t-test</button> ·
+            <button class="concept" data-lesson="3" data-page="80" data-block="l3-two">Simple vs composite</button> ·
+            <button class="concept" data-lesson="3" data-page="80" data-block="l3-two">One-sided vs two-sided</button> ·
+            <button class="concept" data-lesson="3" data-page="84" data-block="l3-two">Multiple testing</button> ·
+            <button class="concept" data-lesson="3" data-page="84" data-block="l3-two">P-hacking</button>
+          </p>
+        </section>
+        <section class="lesson-block">
+          <h2>4. Simple Regression</h2>
+          <p>
+            <button class="concept" data-lesson="4" data-page="7" data-block="l4-reg">Conditional mean</button> ·
+            <button class="concept" data-lesson="4" data-page="7" data-block="l4-reg">Description, prediction, causality</button> ·
+            <button class="concept" data-lesson="4" data-page="8" data-block="l4-reg">Nonparametric vs parametric</button> ·
+            <button class="concept" data-lesson="4" data-page="9" data-block="l4-smooth">Bin scatter</button> ·
+            <button class="concept" data-lesson="4" data-page="39" data-block="l4-smooth">LOWESS</button> ·
+            <button class="concept" data-lesson="4" data-page="44" data-block="l4-ols">Simple linear regression</button> ·
+            <button class="concept" data-lesson="4" data-page="44" data-block="l4-ols">Intercept and slope</button> ·
+            <button class="concept" data-lesson="4" data-page="45" data-block="l4-ols">OLS</button> ·
+            <button class="concept" data-lesson="4" data-page="46" data-block="l4-ols">Residual</button> ·
+            <button class="concept" data-lesson="4" data-page="54" data-block="l4-ols">Fitted value</button> ·
+            <button class="concept" data-lesson="4" data-page="55" data-block="l4-fit">SST, SSR, SSE</button> ·
+            <button class="concept" data-lesson="4" data-page="57" data-block="l4-fit">R²</button> ·
+            <button class="concept" data-lesson="4" data-page="58" data-block="l4-fit">MSE and RMSE</button> ·
+            <button class="concept" data-lesson="4" data-page="67" data-block="l4-log">Log transformation</button> ·
+            <button class="concept" data-lesson="4" data-page="68" data-block="l4-log">Level-level</button> ·
+            <button class="concept" data-lesson="4" data-page="77" data-block="l4-log">Log-level</button> ·
+            <button class="concept" data-lesson="4" data-page="85" data-block="l4-log">Level-log</button> ·
+            <button class="concept" data-lesson="4" data-page="93" data-block="l4-log">Log-log</button> ·
+            <button class="concept" data-lesson="4" data-page="93" data-block="l4-log">Elasticity</button> ·
+            <button class="concept" data-lesson="4" data-page="117" data-block="l4-curve">Polynomial regression</button> ·
+            <button class="concept" data-lesson="4" data-page="117" data-block="l4-curve">Quadratic slope</button> ·
+            <button class="concept" data-lesson="4" data-page="131" data-block="l4-curve">Piecewise linear spline</button> ·
+            <button class="concept" data-lesson="4" data-page="130" data-block="l4-curve">Functional-form choice</button>
+          </p>
+        </section>
+        <section class="lesson-block">
+          <h2>5. Multiple Regression</h2>
+          <p>
+            <button class="concept" data-lesson="5" data-page="8" data-block="l5-se">CI for the slope</button> ·
+            <button class="concept" data-lesson="5" data-page="12" data-block="l5-se">CI for the intercept</button> ·
+            <button class="concept" data-lesson="5" data-page="8" data-block="l5-se">Heteroskedasticity</button> ·
+            <button class="concept" data-lesson="5" data-page="9" data-block="l5-se">Robust standard error</button> ·
+            <button class="concept" data-lesson="5" data-page="11" data-block="l5-se">t-test for a slope</button> ·
+            <button class="concept" data-lesson="5" data-page="28" data-block="l5-pi">CI for the mean prediction</button> ·
+            <button class="concept" data-lesson="5" data-page="43" data-block="l5-pi">Prediction interval</button> ·
+            <button class="concept" data-lesson="5" data-page="48" data-block="l5-pi">External validity</button> ·
+            <button class="concept" data-lesson="5" data-page="50" data-block="l5-multi">Multiple regression</button> ·
+            <button class="concept" data-lesson="5" data-page="52" data-block="l5-multi">Multicollinearity</button> ·
+            <button class="concept" data-lesson="5" data-page="52" data-block="l5-multi">F-test</button> ·
+            <button class="concept" data-lesson="5" data-page="62" data-block="l5-ovb">Omitted-variable bias</button> ·
+            <button class="concept" data-lesson="5" data-page="73" data-block="l5-x">Indicator variable</button> ·
+            <button class="concept" data-lesson="5" data-page="74" data-block="l5-x">Interaction</button> ·
+            <button class="concept" data-lesson="5" data-page="81" data-block="l5-fit">Adjusted R²</button> ·
+            <button class="concept" data-lesson="5" data-page="82" data-block="l5-fit">Fitted vs observed</button> ·
+            <button class="concept" data-lesson="5" data-page="87" data-block="l5-fit">Residual as a screen</button>
+          </p>
+        </section>
+        <section class="lesson-block">
+          <h2>6. Prediction and LASSO</h2>
+          <p>
+            <button class="concept" data-lesson="6" data-page="7" data-block="l6-task">Target and predictors</button> ·
+            <button class="concept" data-lesson="6" data-page="7" data-block="l6-task">Live data</button> ·
+            <button class="concept" data-lesson="6" data-page="8" data-block="l6-task">Point, interval, probability, class</button> ·
+            <button class="concept" data-lesson="6" data-page="9" data-block="l6-err">Reducible error</button> ·
+            <button class="concept" data-lesson="6" data-page="9" data-block="l6-err">Irreducible error</button> ·
+            <button class="concept" data-lesson="6" data-page="10" data-block="l6-err">Loss function</button> ·
+            <button class="concept" data-lesson="6" data-page="11" data-block="l6-err">MSE and RMSE</button> ·
+            <button class="concept" data-lesson="6" data-page="12" data-block="l6-err">Bias–variance trade-off</button> ·
+            <button class="concept" data-lesson="6" data-page="33" data-block="l6-err">Underfitting and overfitting</button> ·
+            <button class="concept" data-lesson="6" data-page="40" data-block="l6-select">AIC and BIC</button> ·
+            <button class="concept" data-lesson="6" data-page="45" data-block="l6-select">Holdout validation</button> ·
+            <button class="concept" data-lesson="6" data-page="50" data-block="l6-select">K-fold cross-validation</button> ·
+            <button class="concept" data-lesson="6" data-page="35" data-block="l6-select">Likelihood</button> ·
+            <button class="concept" data-lesson="6" data-page="58" data-block="l6-flow">Stability and stationarity</button> ·
+            <button class="concept" data-lesson="6" data-page="65" data-block="l6-flow">Log retransformation</button> ·
+            <button class="concept" data-lesson="6" data-page="68" data-block="l6-lasso">LASSO</button> ·
+            <button class="concept" data-lesson="6" data-page="70" data-block="l6-lasso">Penalty α</button> ·
+            <button class="concept" data-lesson="6" data-page="71" data-block="l6-lasso">Standardization</button> ·
+            <button class="concept" data-lesson="6" data-page="122" data-block="l6-lasso">Cross-validated penalty</button>
+          </p>
+        </section>
+        <section class="lesson-block">
+          <h2>7. Causal Analysis and Experiments</h2>
+          <p>
+            <button class="concept" data-lesson="7" data-page="7" data-block="l7-why">Predictive vs causal question</button> ·
+            <button class="concept" data-lesson="7" data-page="13" data-block="l7-po">Treatment and control</button> ·
+            <button class="concept" data-lesson="7" data-page="15" data-block="l7-po">Potential outcomes</button> ·
+            <button class="concept" data-lesson="7" data-page="16" data-block="l7-po">Counterfactual</button> ·
+            <button class="concept" data-lesson="7" data-page="16" data-block="l7-po">Fundamental problem</button> ·
+            <button class="concept" data-lesson="7" data-page="21" data-block="l7-po">Switching equation</button> ·
+            <button class="concept" data-lesson="7" data-page="23" data-block="l7-ate">ITE</button> ·
+            <button class="concept" data-lesson="7" data-page="26" data-block="l7-ate">ATE</button> ·
+            <button class="concept" data-lesson="7" data-page="27" data-block="l7-ate">ATT</button> ·
+            <button class="concept" data-lesson="7" data-page="27" data-block="l7-ate">ATU</button> ·
+            <button class="concept" data-lesson="7" data-page="30" data-block="l7-ate">Simple difference in outcomes</button> ·
+            <button class="concept" data-lesson="7" data-page="32" data-block="l7-ate">Selection bias</button> ·
+            <button class="concept" data-lesson="7" data-page="34" data-block="l7-id">Independence</button> ·
+            <button class="concept" data-lesson="7" data-page="35" data-block="l7-id">SUTVA</button> ·
+            <button class="concept" data-lesson="7" data-page="39" data-block="l7-exp">Natural experiment</button> ·
+            <button class="concept" data-lesson="7" data-page="40" data-block="l7-exp">Lab and field experiment</button> ·
+            <button class="concept" data-lesson="7" data-page="40" data-block="l7-exp">A/B test</button> ·
+            <button class="concept" data-lesson="7" data-page="41" data-block="l7-exp">Random assignment</button> ·
+            <button class="concept" data-lesson="7" data-page="57" data-block="l7-ab">Significance vs importance</button> ·
+            <button class="concept" data-lesson="7" data-page="58" data-block="l7-ab">Balance check</button> ·
+            <button class="concept" data-lesson="7" data-page="60" data-block="l7-ab">Guardrail metric</button>
+          </p>
+        </section>
+        <section class="lesson-block">
+          <h2>8. DAGs and Identification</h2>
+          <p>
+            <button class="concept" data-lesson="8" data-page="7" data-block="l8-cond">Unconfoundedness</button> ·
+            <button class="concept" data-lesson="8" data-page="7" data-block="l8-cond">Common support</button> ·
+            <button class="concept" data-lesson="8" data-page="9" data-block="l8-cond">Subclassification</button> ·
+            <button class="concept" data-lesson="8" data-page="16" data-block="l8-cond">Exact matching</button> ·
+            <button class="concept" data-lesson="8" data-page="16" data-block="l8-cond">Approximate matching</button> ·
+            <button class="concept" data-lesson="8" data-page="20" data-block="l8-dag">DAG</button> ·
+            <button class="concept" data-lesson="8" data-page="21" data-block="l8-dag">Direct path</button> ·
+            <button class="concept" data-lesson="8" data-page="24" data-block="l8-dag">Mediator</button> ·
+            <button class="concept" data-lesson="8" data-page="28" data-block="l8-three">Chain</button> ·
+            <button class="concept" data-lesson="8" data-page="38" data-block="l8-three">Fork</button> ·
+            <button class="concept" data-lesson="8" data-page="48" data-block="l8-three">Collider</button> ·
+            <button class="concept" data-lesson="8" data-page="32" data-block="l8-three">d-separation</button> ·
+            <button class="concept" data-lesson="8" data-page="62" data-block="l8-three">Descendant of a collider</button> ·
+            <button class="concept" data-lesson="8" data-page="71" data-block="l8-bias">Confounding bias</button> ·
+            <button class="concept" data-lesson="8" data-page="82" data-block="l8-bias">Selection (collider) bias</button> ·
+            <button class="concept" data-lesson="8" data-page="92" data-block="l8-back">Backdoor criterion</button> ·
+            <button class="concept" data-lesson="8" data-page="96" data-block="l8-back">Adjustment checklist</button> ·
+            <button class="concept" data-lesson="8" data-page="97" data-block="l8-back">Precision control</button> ·
+            <button class="concept" data-lesson="8" data-page="102" data-block="l8-back">Proxy for an unobserved confounder</button> ·
+            <button class="concept" data-lesson="8" data-page="130" data-block="l8-case">Stratum-weighted ATE, ATT, ATU</button>
+          </p>
+        </section>
+      </div>
+    </div>
+    <div class="foot"><div class="foot-row"><span>Core Concepts Summary</span><span>Page 1 of 1</span></div><div class="guide">Concept names only. Click a name to open that slide beside its lesson summary.</div></div>
+  </article>
+</div>
+
+<div id="view-lesson" hidden>
+  <div id="pdf-pane">
+    <iframe id="deck" title="Original lesson slides"></iframe>
+  </div>
+  <div id="stage-lesson">
+    <article class="sheet" id="sheet-1" data-lesson="1">
+      <div class="mast"><span>DOTE 5110 · Lesson 1 · Ch. 1–2</span><span>104 slides</span></div>
+      <h1>Origins of Data &amp; Summary Cheat Sheet</h1>
+      <div class="sheet-body"><div class="cols">
+        <section class="block" id="l1-structure" data-page="9">
+          <h2>1. The Data Table</h2>
+          <p><b>Rows:</b> observations. <b>Columns:</b> variables.</p>
+          <p><b>Storage:</b> delimited text (csv, tsv), spreadsheets, JSON or XML, or columnar files such as Parquet.</p>
+          <p><b>Cross-section:</b> many units at one time. <b>Time series:</b> one unit over many times. <b>Panel:</b> many units followed over time.</p>
+        </section>
+        <section class="block" id="l1-quality" data-page="19">
+          <h2>2. Six Quality Questions</h2>
+          <p><b>Meaning:</b> what the variable captures. <b>Validity:</b> it measures the intended concept. <b>Reliability:</b> a repeat would be similar.</p>
+          <p><b>Comparability:</b> the same rule across rows. <b>Coverage:</b> who in the target population is missing. <b>Selection:</b> whether the missing rows differ systematically.</p>
+          <p><b>Documentation:</b> who collected the data, why, when, where, definitions, missing codes, transformations, and limits.</p>
+          <p><b>Channels:</b> systems and APIs, the web, administrative records, surveys, and experiments.</p>
+        </section>
+        <section class="block" id="l1-sample" data-page="22">
+          <h2>3. Sample and Selection Bias</h2>
+          <p><b>Population:</b> the group the decision is about. <b>Sample:</b> the part actually seen.</p>
+          <p><b>Random sampling:</b> every unit has an equal chance. Check the collection process, and benchmark a few variables against a trusted source.</p>
+          <p><b>Coverage bias:</b> the contact list misses part of the population. <b>Nonresponse:</b> people who answer differ from those who do not. The Literary Digest poll had both.</p>
+          <p><b>Selection bias:</b> a larger sample does not repair it. Listed hotels are not automatically the whole hotel market.</p>
+        </section>
+        <section class="block" id="l1-big" data-page="31">
+          <h2>4. Big Data, GIGO, GIBGO</h2>
+          <p><b>Four Vs:</b> volume, velocity, variety, veracity. Big data is not a representative sample.</p>
+          <p><b>GIGO:</b> a correct method on a bad input still misleads. <b>GIBGO:</b> a generative tool can turn a bad input into fluent output. A person still checks definitions, assumptions, and transformations.</p>
+        </section>
+        <section class="block" id="l1-scale" data-page="35">
+          <h2>5. Scales and Wrangling</h2>
+          <p><b>Nominal:</b> categories, no order. <b>Ordinal:</b> order, unequal gaps. <b>Interval:</b> equal gaps, no true zero. <b>Ratio:</b> equal gaps and a true zero.</p>
+          <p><b>Order of work:</b> understand the unit and the source, structure the tables, clean, validate, document.</p>
+        </section>
+        <section class="block" id="l1-tidy" data-page="37">
+          <h2>6. Tidy Data, Shape, and Joins</h2>
+          <p><b>Tidy:</b> one variable per column, one observation per row, one unit type per table, a unique id, and column names that are not data values.</p>
+          <p><b>Identifier:</b> present, unique, and stable. A repeated id may mean the unit was defined wrongly.</p>
+          <p><b>Long:</b> one row per unit-time. <b>Wide:</b> times stored as columns. Move with an index and unstack.</p>
+          <p><b>Keys:</b> matches are 1:1, 1:m, or m:m. Define the observation before calling a row a duplicate. A ranking is only best among those who meet the eligibility rule.</p>
+        </section>
+        <section class="block" id="l1-clean" data-page="94">
+          <h2>7. Cleaning and a Rerunnable Project</h2>
+          <p><b>Problem types:</b> identity (duplicates, names, ids), scope (headers, wrong population, bad dates), values (missing, impossible, wrong units), relationships (unmatched keys).</p>
+          <p><b>Missingness:</b> systematic missingness is selection bias. Dropping incomplete rows and imputing values are different decisions.</p>
+          <p><b>Pipeline:</b> raw data stays read-only. Then profile, define rules, clean, resolve keys, validate counts and ranges, and document.</p>
+          <p><b>Folders:</b> README, raw, clean, analysis. <b>Names:</b> no spaces, hyphen or underscore, padded numbers, dates as YYYY-MM-DD.</p>
+          <p><b>80/20:</b> most of the work is the business rule, not the cleaning code. Domain rules stay with the analyst.</p>
+        </section>
+      </div></div>
+      <div class="foot"><div class="foot-row"><span>Origins of Data Summary</span><span>Page 1 of 1</span></div><div class="guide">Can this data support the decision we need to make?</div></div>
+    </article>
+
+    <article class="sheet" id="sheet-2" data-lesson="2">
+      <div class="mast"><span>DOTE 5110 · Lesson 2 · Ch. 3–4</span><span>172 slides</span></div>
+      <h1>EDA and Association &amp; Summary Cheat Sheet</h1>
+      <div class="sheet-body"><div class="cols">
+        <section class="block" id="l2-eda" data-page="7">
+          <h2>1. EDA before a Model</h2>
+          <p><b>Purpose:</b> see what the data can say, not defend a prior belief. Graphs show pattern. Statistics summarize it.</p>
+          <p><b>For each variable:</b> what it measures, which values are possible, which are common, how wide the spread is, and whether extremes or gaps are errors.</p>
+          <p><b>Distribution:</b> how often values occur. <b>Relative frequency:</b> uses a denominator. Decide whether missing rows are in that total.</p>
+        </section>
+        <section class="block" id="l2-graph" data-page="12">
+          <h2>2. Graphs, Bins, and Density</h2>
+          <p><b>A graph needs:</b> a purpose, an encoding (position, length, colour), scaffolding (title, axes, units, legend), and annotation of the pattern that matters.</p>
+          <p><b>Chart vs table:</b> a chart for a pattern, a table for exact values. Compare groups on shared bins and shared scales.</p>
+          <p><b>Bin width:</b> a choice. Narrow bins show detail and noise. Very wide bins hide structure.</p>
+          <p><b>Density plot:</b> a smooth curve with area 1. Its look depends on the bandwidth. Filtering the sample changes both the picture and the claim.</p>
+        </section>
+        <section class="block" id="l2-stats" data-page="39">
+          <h2>3. Location, Spread, Shape</h2>
+          <p class="eq"><b>Mean:</b> x̄ = Σx / n. <b>Variance:</b> s² = Σ(x − x̄)² / (n − 1). <b>SD:</b> s = √s². <b>IQR:</b> Q3 − Q1.</p>
+          <p><b>Also use:</b> median, mode, range, and percentile range. Skewness and kurtosis describe shape. No one number is the distribution.</p>
+          <p><b>Mean vs median:</b> the mean is pulled by a long tail. Dividing variance by n, rather than n − 1, biases the sample variance downward.</p>
+          <p><b>Boxplot:</b> median, the middle 50%, and whiskers. Points beyond the whiskers are candidates for a look, not automatic errors. <b>Violin:</b> adds a smoothed shape and depends on sample size and smoothing.</p>
+        </section>
+        <section class="block" id="l2-prob" data-page="83">
+          <h2>4. Probability Building Blocks</h2>
+          <p><b>Outcome:</b> one result. <b>Event:</b> a set of outcomes. <b>Sample space:</b> all outcomes. <b>Probability:</b> a long-run relative frequency in [0, 1].</p>
+          <p><b>Random variable:</b> assigns numbers to outcomes. Discrete if the set is finite, continuous if it is not.</p>
+          <p class="eq"><b>Bernoulli(p):</b> mean p, SD √[p(1−p)]. <b>Binomial(n, p):</b> mean np, SD √[np(1−p)].</p>
+          <p class="eq"><b>Uniform(a, b):</b> mean (a+b)/2, SD (b−a)/√12. <b>Normal(μ, σ):</b> mean μ, SD σ. Symmetric, natural for sums, weak with extremes.</p>
+          <p class="eq"><b>Lognormal:</b> positive, right-skewed, natural for products. Mean exp(μ + σ²/2). <b>Pareto:</b> positive with a heavy tail. Mean α·xmin/(α−1) when α &gt; 1.</p>
+        </section>
+        <section class="block" id="l2-assoc" data-page="94">
+          <h2>5. Association Is Not a Cause</h2>
+          <p><b>Description:</b> how Y moves with observed X. <b>Prediction:</b> whether X helps guess a new Y. <b>Causality:</b> whether setting X would change Y.</p>
+          <p><b>Conditional expectation:</b> E[Y | X = x] is the average Y at that x. The same pattern can come from X causing Y, Y causing X, a common cause, or who entered the sample.</p>
+          <p><b>Displays:</b> scatter, stacked bar, grouped box or violin, and group means. <b>Binned scatter:</b> bins of similar counts, mean X against mean Y. It can reveal a slope the raw cloud hides. It does not show that changing X would change Y.</p>
+        </section>
+        <section class="block" id="l2-corr" data-page="149">
+          <h2>6. Covariance and Correlation</h2>
+          <p class="eq"><b>Correlation:</b> Cov(x, y) / (SD(x) SD(y)), between −1 and 1. Management example: Cov ≈ 177, SDs ≈ 977 and 0.6, so corr ≈ 0.3.</p>
+          <p><b>Positive covariance:</b> the variables tend to be high together. Correlation near 0 can still hide a curve. A small industry sample is a noisy correlation.</p>
+          <p><b>Causal reading:</b> experimental control of X can support it. Observational association needs a further design.</p>
+        </section>
+        <section class="block" id="l2-rules" data-page="170">
+          <h2>7. Latent Variables and Rules</h2>
+          <p><b>Latent variable:</b> the thing you want but cannot see. <b>Proxy:</b> an observed stand-in. Several proxies can be chosen among, averaged after standardization, or combined by principal components.</p>
+          <p class="eq"><b>Or:</b> P(A or B) = P(A) + P(B) − P(A and B). If mutually exclusive, the joint probability is 0.</p>
+          <p class="eq"><b>Conditional:</b> P(A | B) = P(A and B) / P(B). <b>Independence:</b> P(A | B) = P(A). <b>Bayes:</b> P(A | B) = P(B | A) P(A) / P(B).</p>
+          <p class="eq"><b>Expectation:</b> E[X] = Σ x P(x). Variance from squared deviations. Cov(X, Y) = Σ (x − E[X])(y − E[Y]) P(x, y).</p>
+        </section>
+      </div></div>
+      <div class="foot"><div class="foot-row"><span>EDA and Association Summary</span><span>Page 1 of 1</span></div><div class="guide">What can we learn from the data, and what further evidence would action require?</div></div>
+    </article>
+
+    <article class="sheet" id="sheet-3" data-lesson="3">
+      <div class="mast"><span>DOTE 5110 · Lesson 3 · Ch. 5–6</span><span>84 slides</span></div>
+      <h1>Inference and Tests &amp; Summary Cheat Sheet</h1>
+      <div class="sheet-body"><div class="cols">
+        <section class="block" id="l3-infer" data-page="7">
+          <h2>1. Two Generalizations</h2>
+          <p><b>Statistical inference:</b> from this sample to the population it represents. Estimation and tests.</p>
+          <p><b>External validity:</b> whether the pattern holds for other times, places, markets, or subgroups. A narrow interval is precision, not automatic generalizability.</p>
+        </section>
+        <section class="block" id="l3-ci" data-page="19">
+          <h2>2. Estimate, SE, Interval</h2>
+          <p><b>Point estimate:</b> one best guess from this sample. A different sample would usually give a different guess.</p>
+          <p><b>Sampling distribution:</b> the distribution of the statistic over repeated samples. <b>Standard error:</b> the SD of that statistic.</p>
+          <p class="eq"><b>SE of the mean:</b> s / √n. For a 0/1 variable, √[p̂(1 − p̂) / n]. Course 95% interval: estimate ± 2 SE.</p>
+          <p><b>Severe-loss illustration:</b> about 0.5% of days. Binary SE ≈ 0.14 percentage points, so the 95% interval is about 0.2% to 0.8%. The slide’s “± 2 × 0.014%” is a decimal slip.</p>
+        </section>
+        <section class="block" id="l3-resample" data-page="29">
+          <h2>3. Subsample and Bootstrap</h2>
+          <p><b>Subsample:</b> draw without replacement at a smaller size, so each row appears at most once. Results depend on that size.</p>
+          <p><b>Bootstrap:</b> draw with replacement at the original size, so a row can repeat or be absent. Repeat thousands of times. The SD of those statistics estimates the SE. Set a seed.</p>
+          <p><b>± 2 SE:</b> leans on an approximately normal sampling distribution. <b>Percentile interval:</b> the 2.5th and 97.5th percentiles of the resampled statistics. It does not.</p>
+        </section>
+        <section class="block" id="l3-prop" data-page="45">
+          <h2>4. Why the Mean Behaves Well</h2>
+          <p><b>Three properties:</b> unbiasedness (its average equals the population value), asymptotic normality, and root-n convergence (the SE shrinks like 1/√n).</p>
+          <p><b>Law of large numbers:</b> as n grows, the sample mean settles on the population mean. <b>Central limit theorem:</b> the sampling distribution of the mean becomes approximately normal.</p>
+          <p><b>95% interval:</b> about 95 of 100 intervals built the same way would cover the true value. Confidence is in the procedure. You still have only one interval.</p>
+        </section>
+        <section class="block" id="l3-hyp" data-page="52">
+          <h2>5. A Test Starts from a Default</h2>
+          <p><b>Hypothesis:</b> a claim about a population parameter, not about the sample. <b>H0:</b> the default, often “no difference.” <b>H1:</b> the rival. The burden is on rejecting H0.</p>
+          <p><b>Type I:</b> reject a true H0. <b>Type II:</b> fail to reject a false H0. A stricter α cuts Type I and raises Type II. A larger sample cuts Type II.</p>
+          <p><b>Power:</b> the chance of detecting a real difference. Choose α before seeing the result. 5% is the usual course choice.</p>
+        </section>
+        <section class="block" id="l3-test" data-page="59">
+          <h2>6. Critical Value, P-value, t-test</h2>
+          <p><b>Workflow:</b> question and population, H0 and H1, α, test statistic and SE, then decide. Reject if the statistic is beyond the critical value, or if the p-value is below α.</p>
+          <p><b>P-value:</b> the chance, if H0 is true, of a result at least this far from the null. Also the smallest α at which this sample would reject.</p>
+          <p class="eq"><b>One-sample t:</b> t = (x̄ − a) / SE, compared with a t distribution on n − 1 degrees of freedom. At 5%, the rough cutoff is about ±2.</p>
+          <p><b>Assumptions:</b> independent observations. The t model is the small-sample version of the normal, with heavier tails.</p>
+        </section>
+        <section class="block" id="l3-two" data-page="69">
+          <h2>7. Paired, Two-group, Many Tests</h2>
+          <p><b>Paired prices:</b> difference = online − offline, then a one-sample test of mean difference = 0. US regular price: mean gap about $0.05, SE about $0.12, t about 0.43, p about 0.66. Do not claim the averages differ.</p>
+          <p><b>Two independent groups:</b> t = (x̄1 − x̄2) / SE, with degrees of freedom n1 + n2 − 2 in the usual equal-variance formula.</p>
+          <p><b>Simple vs composite:</b> one equality, versus a range or “not equal.” <b>Two-sided:</b> μ ≠ a. <b>One-sided:</b> μ &gt; a or μ &lt; a. Match the critical region to the H1 you wrote down.</p>
+          <p><b>Multiple testing:</b> many tests raise the chance that one fails by luck. <b>P-hacking:</b> showing only the rule that delivers the preferred conclusion.</p>
+        </section>
+      </div></div>
+      <div class="foot"><div class="foot-row"><span>Inference and Tests Summary</span><span>Page 1 of 1</span></div><div class="guide">Does the evidence support action, or could the pattern be chance?</div></div>
+    </article>
+
+    <article class="sheet" id="sheet-4" data-lesson="4">
+      <div class="mast"><span>DOTE 5110 · Lesson 4 · Ch. 7–8</span><span>137 slides</span></div>
+      <h1>Simple Regression &amp; Summary Cheat Sheet</h1>
+      <div class="sheet-body"><div class="cols">
+        <section class="block" id="l4-reg" data-page="7">
+          <h2>1. What a Regression Estimates</h2>
+          <p><b>Target:</b> the conditional mean, E[Y | X] = f(X). Y is the outcome. X is the explanatory variable.</p>
+          <p><b>Uses:</b> description, prediction, or, only with a causal design, a claim about changing X.</p>
+          <p><b>Nonparametric:</b> no global formula. Bin scatters and LOWESS. <b>Parametric:</b> a stated form, such as a line, a log, or a quadratic.</p>
+        </section>
+        <section class="block" id="l4-smooth" data-page="9">
+          <h2>2. Bin Scatter and LOWESS</h2>
+          <p><b>No X:</b> the simplest prediction of Y is the overall mean.</p>
+          <p><b>Bin scatter:</b> split X into bins and plot mean Y against a representative X. More bins show more shape and less stable means. The Vienna two-mile split only compares two group averages.</p>
+          <p><b>LOWESS:</b> a smooth curve with no single global equation. A larger fraction is smoother. Treat the exact weights as a black box in this course.</p>
+        </section>
+        <section class="block" id="l4-ols" data-page="44">
+          <h2>3. The Fitted Line</h2>
+          <p class="eq"><b>Line:</b> E[Y | X] ≈ α + βX. α = E[Y | X = 0]. β is the change in average Y for a one-unit higher X.</p>
+          <p><b>OLS:</b> picks α and β to minimize the sum of squared vertical gaps. Vertical, because X accounts for Y. Squared, so signs do not cancel.</p>
+          <p class="eq"><b>Slope:</b> β̂ = Cov(x, y) / Var(x). <b>Intercept:</b> α̂ = ȳ − β̂ x̄. The line passes through (x̄, ȳ).</p>
+          <p class="eq"><b>Fitted value:</b> ŷ = α̂ + β̂x. <b>Residual:</b> e = y − ŷ. Residuals average to 0. Fitted values average to ȳ.</p>
+          <p><b>Vienna hotels:</b> intercept about $133 at 0 miles, slope about −$14 per mile. A descriptive average in the filtered 3–4 star sample, not a causal price of distance.</p>
+        </section>
+        <section class="block" id="l4-fit" data-page="55">
+          <h2>4. How Much the Line Accounts For</h2>
+          <p class="eq"><b>Sums of squares:</b> SST = Σ(y − ȳ)², SSR = Σ(ŷ − ȳ)², SSE = Σe², and SST = SSR + SSE.</p>
+          <p class="eq"><b>R²:</b> SSR / SST, so 0 ≤ R² ≤ 1. In a simple regression, R² = corr(x, y)².</p>
+          <p class="eq"><b>MSE:</b> SSE / (n − 2). <b>RMSE:</b> √MSE, in the units of Y.</p>
+          <p><b>Hotels:</b> R² ≈ 0.16 and RMSE ≈ $39. The slide’s “MSE = 38.5” is the RMSE scale. SSE / (n − 2) is about 1,500. A higher R² does not by itself make the form right.</p>
+        </section>
+        <section class="block" id="l4-log" data-page="68">
+          <h2>5. Logs: Read β in the Right Units</h2>
+          <p><b>When to log:</b> a ratio variable, a long right tail, or a multiplicative process. The regression stays linear in the coefficients. Y and X must be positive.</p>
+          <p class="eq"><b>Level-level:</b> β ≈ −14 means about $14 lower price per extra mile. The intercept is average price at 0 miles.</p>
+          <p class="eq"><b>Log-level:</b> β ≈ −0.13 means about 13% lower price per extra mile (100×β; e^β − 1 ≈ −12%). exp(4.84) ≈ $126 at 0 miles.</p>
+          <p class="eq"><b>Level-log:</b> β ≈ −28 means about β/100 ≈ −$0.28 per 1% more distance, not −$28. The intercept is price at 1 mile, because ln(1) = 0.</p>
+          <p class="eq"><b>Log-log:</b> β ≈ −0.25 is an elasticity. A 1% higher distance goes with about 0.25% lower price, not 25% lower.</p>
+        </section>
+        <section class="block" id="l4-curve" data-page="117">
+          <h2>6. Curves, Splines, and the Choice</h2>
+          <p><b>Curved pattern:</b> life expectancy against GDP per capita rises steeply, then flattens. A log of GDP straightens that picture.</p>
+          <p class="eq"><b>Quadratic:</b> E[Y] = α + β1 X + β2 X² has slope β1 + 2 β2 X. Read the two terms together. A cubic can bend implausibly at the edges.</p>
+          <p><b>Piecewise linear spline:</b> joined straight segments with a kink at a knot. LOWESS is smooth. A spline is allowed to corner. The knot needs a substantive reason.</p>
+          <p><b>Choosing a form:</b> meaning, visual fit, residual pattern, a sentence a decision-maker can hear, validation error, stability, and staying inside the observed range of X.</p>
+        </section>
+      </div></div>
+      <div class="foot"><div class="foot-row"><span>Simple Regression Summary</span><span>Page 1 of 1</span></div><div class="guide">How does the average outcome move with X, and when is a straight line the wrong summary?</div></div>
+    </article>
+
+    <article class="sheet" id="sheet-5" data-lesson="5">
+      <div class="mast"><span>DOTE 5110 · Lesson 5 · Ch. 9–10</span><span>93 slides</span></div>
+      <h1>Multiple Regression &amp; Summary Cheat Sheet</h1>
+      <div class="sheet-body"><div class="cols">
+        <section class="block" id="l5-se" data-page="8">
+          <h2>1. Uncertainty about a Coefficient</h2>
+          <p class="eq"><b>95% CI for the slope:</b> β̂ ± 2 SE(β̂). A simple SE is SD(e) / (√n · SD(x)). The intercept has its own interval.</p>
+          <p><b>Heteroskedasticity:</b> the residual spread is not constant. <b>Robust SE (HC3):</b> changes SEs, intervals, and tests. It does not change the coefficients.</p>
+          <p class="eq"><b>Test:</b> H0: β = 0 with t = β̂ / SE(β̂). Match 5% with a 95% interval, and 1% with a 99% interval.</p>
+          <p><b>Marketing occupations:</b> female log-wage gap about −15%. The robust interval excludes 0. <b>Computer occupations:</b> about −11%. The robust interval includes 0, so that gap is not established.</p>
+        </section>
+        <section class="block" id="l5-pi" data-page="28">
+          <h2>2. Mean Interval versus a New Person</h2>
+          <p><b>CI for the mean:</b> uncertainty about average Y at a given X. Narrowest near the centre of the data.</p>
+          <p><b>Prediction interval:</b> uncertainty about one new observation. It adds residual noise, so it is much wider. In the age–wage plot the band around the line is the mean. The wide band is one worker.</p>
+          <p><b>External validity:</b> whether the result travels to other people, places, and periods. Significance inside the sample does not answer that.</p>
+        </section>
+        <section class="block" id="l5-multi" data-page="50">
+          <h2>3. Several Explanatory Variables</h2>
+          <p class="eq"><b>Model:</b> E[Y] = β0 + β1 X1 + … + βk Xk. OLS minimizes the sum of squared residuals.</p>
+          <p><b>Each slope:</b> the average difference in Y for one unit of that X when the other included X’s are held fixed.</p>
+          <p><b>Multicollinearity:</b> Xk is well explained by the other X’s, so its slope is imprecise. <b>t-test:</b> one coefficient. <b>F-test:</b> several coefficients at once.</p>
+        </section>
+        <section class="block" id="l5-ovb" data-page="62">
+          <h2>4. Omitted-variable Bias</h2>
+          <p><b>Comparison:</b> short slope β of Y on X, versus long slope β1 of Y on X and Z. From Z = γ + δX,</p>
+          <p class="eq"><b>Bias:</b> β − β1 = δ · β2. The sign is (how Z moves with X) times (how Y moves with Z).</p>
+          <p><b>Earnings example:</b> women are younger (δ &lt; 0) and age raises log wages (β2 &gt; 0), so the short regression overstates the gap. Check: −0.195 − (−0.185) = −0.01 = (−1.484)×(0.007).</p>
+        </section>
+        <section class="block" id="l5-x" data-page="73">
+          <h2>5. Indicators and Interactions</h2>
+          <p><b>Dummies:</b> one 0/1 for a binary factor, with the other category as the reference. k categories need k − 1 indicators.</p>
+          <p class="eq"><b>Intercept shift:</b> Y = β0 + β1 X + β2 D. <b>Slope shift only:</b> add β2 (D · X), not a standalone D. <b>Both:</b> Y = β0 + β1 X + β2 D + β3 (D · X).</p>
+          <p><b>Female × age:</b> a negative interaction means the age slope is flatter for women. A female coefficient near 0 means the gap is not a constant shift at every age. Continuous variables use the product the same way.</p>
+        </section>
+        <section class="block" id="l5-fit" data-page="81">
+          <h2>6. Fit, the Diagonal Plot, Bargains</h2>
+          <p><b>R²:</b> never falls when you add a regressor. <b>Adjusted R²:</b> charges for the extra coefficients and can fall.</p>
+          <p><b>Diagonal plot:</b> observed Y horizontal, fitted Y vertical, with a 45-degree line. Below the line, the model underpredicts. Above the line, it overpredicts.</p>
+          <p><b>Hotel residual:</b> observed price minus the fit from distance and rating. A large negative residual is cheaper than the model’s average. A screen for a closer look, not proof of a bargain.</p>
+        </section>
+      </div></div>
+      <div class="foot"><div class="foot-row"><span>Multiple Regression Summary</span><span>Page 1 of 1</span></div><div class="guide">How sure is the slope, and does it survive once other factors are in the equation?</div></div>
+    </article>
+
+    <article class="sheet" id="sheet-6" data-lesson="6">
+      <div class="mast"><span>DOTE 5110 · Lesson 6 · Ch. 13–14</span><span>138 slides</span></div>
+      <h1>Prediction and LASSO &amp; Summary Cheat Sheet</h1>
+      <div class="sheet-body"><div class="cols">
+        <section class="block" id="l6-task" data-page="7">
+          <h2>1. Define the Prediction First</h2>
+          <p><b>Name first:</b> the target Y, the predictors X, the unit, and the decision. Labelled data build the model. Live data are the cases you then score.</p>
+          <p><b>Outputs:</b> a point or an interval. A logit or probit predicts P(Y = 1). A classifier predicts the class itself.</p>
+        </section>
+        <section class="block" id="l6-err" data-page="9">
+          <h2>2. Error, Loss, Bias, and Variance</h2>
+          <p><b>Prediction error:</b> predicted minus actual. Part is reducible. Part is irreducible noise.</p>
+          <p><b>Loss:</b> turns errors into a cost. Squared loss is the usual choice. It is symmetric and convex.</p>
+          <p class="eq"><b>MSE:</b> (1/n) Σ (ŷ − y)². <b>RMSE:</b> √MSE, in the units of Y.</p>
+          <p><b>Test error:</b> bias², variance of the prediction, and irreducible noise. <b>Underfitting:</b> too simple, high bias. <b>Overfitting:</b> the model fits training noise and then predicts new cases worse.</p>
+        </section>
+        <section class="block" id="l6-select" data-page="34">
+          <h2>3. How a Model Is Chosen</h2>
+          <p class="eq"><b>AIC:</b> −2 ln L + 2(p + 1). <b>BIC:</b> −2 ln L + ln(n)(p + 1). Lower is better. BIC punishes extra parameters more as n grows.</p>
+          <p><b>Likelihood:</b> with normal errors, maximum likelihood and OLS give the same coefficients. For a binary outcome they do not.</p>
+          <p><b>Holdout:</b> fit on training rows (course example 70/30) and score the untouched rows. <b>K-fold:</b> every development row is scored out of sample once. The test fold is not for designing features or tuning.</p>
+        </section>
+        <section class="block" id="l6-cars" data-page="41">
+          <h2>4. The Used-car Lesson</h2>
+          <p><b>Full sample:</b> RMSE, R², and adjusted R² prefer Model 5. BIC prefers Model 3. AIC prefers Model 4.</p>
+          <p><b>Holdout:</b> RMSE and BIC prefer Model 3. Five-fold RMSE prefers Model 3. Training fit and an out-of-sample score can crown different models. Compare prediction intervals, not only the point.</p>
+        </section>
+        <section class="block" id="l6-flow" data-page="61">
+          <h2>5. Workflow, and Predicting the Log</h2>
+          <p><b>Steps:</b> specify the decision, the unit, and Y. Engineer X with explicit missing-data rules. Select with validation. Estimate on training data. Plot fitted against observed.</p>
+          <p><b>Stability:</b> the relationship holds where you deploy. <b>Stationarity:</b> it holds over time.</p>
+          <p><b>Retransformation:</b> exp(fitted log) is not in general the mean of Y. Under a log-normal model the mean needs a correction that uses the residual SD.</p>
+        </section>
+        <section class="block" id="l6-lasso" data-page="68">
+          <h2>6. LASSO</h2>
+          <p class="eq"><b>Objective:</b> Σ (y − β0 − Σ βj xj)² + α Σ |βj|. The intercept is not penalized. α = 0 is OLS. Larger α, smaller slopes. Some slopes land on exactly 0.</p>
+          <p><b>Standardize:</b> mean 0 and SD 1, or a variable wins because of its units. Fit the scaler on the training rows only. Choose α by cross-validation, then score the untouched test sample.</p>
+          <p><b>Airbnb:</b> OLS Model 7 has CV RMSE about 39.4. A tuned LASSO cuts a few hundred candidates to about 70 and lowers RMSE to about 38. When external validity is doubtful, prefer the simpler model. LASSO is not causal.</p>
+        </section>
+      </div></div>
+      <div class="foot"><div class="foot-row"><span>Prediction and LASSO Summary</span><span>Page 1 of 1</span></div><div class="guide">Which model will still work on new cases, and how do we check before anyone uses it?</div></div>
+    </article>
+
+    <article class="sheet" id="sheet-7" data-lesson="7">
+      <div class="mast"><span>DOTE 5110 · Lesson 7 · Ch. 19–20</span><span>63 slides</span></div>
+      <h1>Causal Analysis &amp; Summary Cheat Sheet</h1>
+      <div class="sheet-body"><div class="cols">
+        <section class="block" id="l7-why" data-page="7">
+          <h2>1. A Forecast Is Not a What-if</h2>
+          <p><b>Predictive question:</b> who or what is likely to show a high outcome. <b>Causal question:</b> what would happen if we changed one thing.</p>
+          <p><b>Traps:</b> high prices and high sales can sit together because of quality. Hospitals and poor health move together for other reasons. Optimization can also hide a real cause.</p>
+          <p><b>A design is required:</b> randomization, a natural experiment, conditional independence, an instrument, a discontinuity, or another stated strategy.</p>
+        </section>
+        <section class="block" id="l7-po" data-page="15">
+          <h2>2. Potential Outcomes</h2>
+          <p><b>Treatment:</b> T = 1 if the unit receives the action, T = 0 if it receives the comparison. Change one thing.</p>
+          <p><b>Potential outcomes:</b> Y¹ if treated, Y⁰ if not. <b>ITE:</b> Y¹ − Y⁰. <b>Counterfactual:</b> the outcome you do not see. No observed table contains the ITE.</p>
+          <p class="eq"><b>Switching equation:</b> Y = T·Y¹ + (1 − T)·Y⁰. T = 1 shows Y¹. T = 0 shows Y⁰. The slide’s “hence” lines swap these two cases.</p>
+        </section>
+        <section class="block" id="l7-ate" data-page="26">
+          <h2>3. ATE, ATT, ATU, and the Naive Gap</h2>
+          <p class="eq"><b>ATE:</b> E[Y¹ − Y⁰], the average if the action were applied to everyone. <b>ATT:</b> the effect on those who received it. <b>ATU:</b> the effect those who did not receive it would have had.</p>
+          <p class="eq"><b>SDO:</b> E[Y | T = 1] − E[Y | T = 0]. SDO = ATT + selection bias. Selection bias = E[Y⁰ | T = 1] − E[Y⁰ | T = 0].</p>
+          <p><b>Four-row table:</b> ITE values −1, 0, +1, −1, so ATE = −0.25, ATT = 0, ATU = −0.5. Observed means 7.5 and 5.5, so SDO = 2 and selection bias = 2. Use the formula, not the slide’s swapped ATE and ATU.</p>
+        </section>
+        <section class="block" id="l7-id" data-page="34">
+          <h2>4. When the Naive Gap Is Enough</h2>
+          <p><b>Independence:</b> (Y⁰, Y¹) is independent of T. Then selection bias is 0 and SDO = ATT = ATE = ATU.</p>
+          <p><b>SUTVA:</b> the same dose, no interference across units, and no change in the effect just because the programme grows. If these fail, the comparison is not the effect you think you are estimating.</p>
+        </section>
+        <section class="block" id="l7-exp" data-page="38">
+          <h2>5. Where Random Assignment Helps</h2>
+          <p><b>Natural experiment:</b> a rule or shock outside the unit’s choice, such as weather, a cutoff, a boundary, or a start date. <b>Lab:</b> controlled delivery. <b>Field:</b> real behaviour. <b>A/B test:</b> random assignment of users, sessions, or impressions.</p>
+          <p><b>Balance:</b> random assignment makes selection bias zero in expectation. Pre-treatment variables such as age or education should be similar across arms.</p>
+        </section>
+        <section class="block" id="l7-ab" data-page="42">
+          <h2>6. The Advertising Test</h2>
+          <p><b>A:</b> 3,323 clicks and 32 actions. <b>B:</b> 3,128 clicks and 21 actions. Clicks differ (p ≈ 0.015). Actions do not clearly (p ≈ 0.131).</p>
+          <p><b>Cost per action:</b> about $31 for A and $48 for B. A detectable click gap is not, by itself, the campaign decision. <b>Guardrail:</b> check that the winning arm did not harm another outcome.</p>
+        </section>
+      </div></div>
+      <div class="foot"><div class="foot-row"><span>Causal Analysis Summary</span><span>Page 1 of 1</span></div><div class="guide">Will this action change the outcome, and what comparison would make that claim credible?</div></div>
+    </article>
+
+    <article class="sheet" id="sheet-8" data-lesson="8">
+      <div class="mast"><span>DOTE 5110 · Lesson 8 · Ch. 19</span><span>137 slides</span></div>
+      <h1>DAGs and Identification &amp; Summary Cheat Sheet</h1>
+      <div class="sheet-body"><div class="cols">
+        <section class="block" id="l8-cond" data-page="7">
+          <h2>1. Conditioning without an Experiment</h2>
+          <p><b>Unconfoundedness:</b> (Y⁰, Y¹) is independent of T given X. <b>Common support:</b> at the relevant values of X, both treated and untreated units exist.</p>
+          <p><b>Conditional effect:</b> mean outcome for treated minus untreated inside the same X. <b>Subclassification:</b> that gap in each stratum, then an average. ATE weights by everyone, ATT by the treated, ATU by the untreated.</p>
+          <p><b>Matching:</b> pair each unit with a nearby unit on the other treatment, exactly or by a distance. Too many cells and common support fails.</p>
+        </section>
+        <section class="block" id="l8-dag" data-page="20">
+          <h2>2. What an Arrow Means</h2>
+          <p><b>DAG:</b> a directed acyclic graph of the data-generating process. Nodes are variables. An arrow is a direct effect. A parent sends an arrow. A descendant lies downstream.</p>
+          <p><b>Direct path:</b> X → Y. <b>Mediator:</b> X → Z → Y. Conditioning on the mediator removes that part, so it is the wrong control when the target is the total effect.</p>
+        </section>
+        <section class="block" id="l8-three" data-page="28">
+          <h2>3. Chain, Fork, Collider</h2>
+          <p><b>Chain</b> X → M → Y: associated until you condition on M. <b>Fork</b> X → Y and X → Z: associated until you condition on the common cause. <b>Collider</b> Y → X ← Z: independent until you condition on X, which creates an association.</p>
+          <p><b>In a regression:</b> a chain’s total effect disappears once M is included. A fork’s spurious slope disappears once the common cause is included. A collider’s slope appears only after the collider is included. A descendant of a collider also opens the path.</p>
+          <p><b>d-separation:</b> are the two nodes independent given the set you control?</p>
+        </section>
+        <section class="block" id="l8-bias" data-page="71">
+          <h2>4. Two Biases</h2>
+          <p><b>Confounding:</b> T and Y share a cause, so T ← X → Y stays open. The short slope equals the long treatment slope plus δ·β2. Leaving X out can flip the sign.</p>
+          <p><b>Collider bias:</b> if T and Y both point into X, adding X opens a non-causal path. More controls are not automatically better.</p>
+        </section>
+        <section class="block" id="l8-back" data-page="92">
+          <h2>5. Backdoor Checklist</h2>
+          <p><b>Steps:</b> list every path from T to Y, keep the causal paths, and block the others. A path is blocked if a non-collider on it is conditioned on, or if a collider on it is left alone, including its descendants.</p>
+          <p><b>Control a confounder.</b> Do not control a mediator if you want the total effect. Do not control a collider.</p>
+          <p><b>Precision control:</b> predicts Y and is not on a backdoor path, so it can shrink the SE. A variable that only predicts T can widen the SE. A proxy for an unobserved confounder can restore conditional independence as an approximation.</p>
+        </section>
+        <section class="block" id="l8-case" data-page="106">
+          <h2>6. Titanic: First Class and Survival</h2>
+          <p><b>Naive gap:</b> 62% of first class survived against 27% of other classes, so SDO ≈ 35 points. Sex and age confound class and survival.</p>
+          <p><b>Within strata:</b> about 14 points for adult men, 35 for adult women, 59 for boys, and 39 for girls.</p>
+          <p><b>Weighted:</b> ATE ≈ 20% for all passengers, ATT ≈ 24% for first class, ATU ≈ 19% for the other classes. The analyst still chooses the adjustment set.</p>
+        </section>
+      </div></div>
+      <div class="foot"><div class="foot-row"><span>DAGs and Identification Summary</span><span>Page 1 of 1</span></div><div class="guide">Which variables should be held fixed so an observational comparison is a cause, not a distortion?</div></div>
+    </article>
+  </div>
+</div>
+
+<script>
+const PDFS = {
+  1: "../Lesson1.pdf",
+  2: "../Lesson2(1).pdf",
+  3: "../Lesson3.pdf",
+  4: "../Lesson4.pdf",
+  5: "../Lesson5.pdf",
+  6: "../Lesson6.pdf",
+  7: "../Lesson7.pdf",
+  8: "../Lesson8.pdf"
+};
+const NPAGES = {1:104, 2:172, 3:84, 4:137, 5:93, 6:138, 7:63, 8:137};
+const state = { tab: "concepts", lesson: 1, page: 1, block: null };
+const deck = document.getElementById("deck");
+const loc = document.getElementById("loc");
+const hint = document.getElementById("hint");
+
+function fitSheet() {}
+
+function markLabels() {
+  document.querySelectorAll(".sheet p").forEach((p) => {
+    if (p.querySelector("b, button")) return;
+    const html = p.innerHTML.trim();
+    const cut = html.indexOf(":");
+    if (cut > 0 && cut < 42 && !html.slice(0, cut).includes("<")) {
+      p.innerHTML = "<b>" + html.slice(0, cut + 1) + "</b>" + html.slice(cut + 1);
+    }
+  });
+}
+
+function fitVisible() {
+  const concepts = document.getElementById("view-concepts");
+  if (!concepts.hidden) {
+    fitSheet(document.getElementById("sheet-concepts"), concepts);
+  }
+  const lesson = document.getElementById("view-lesson");
+  if (!lesson.hidden) {
+    const sheet = document.querySelector("#stage-lesson .sheet.active");
+    fitSheet(sheet, document.getElementById("stage-lesson"));
+  }
+}
+
+function setPdf(lesson, page) {
+  const file = PDFS[lesson].replace(/[^/]+$/, encodeURIComponent);
+  const url = file + "#page=" + page + "&view=FitH";
+  const token = lesson + ":" + page + ":" + Date.now();
+  deck.dataset.token = token;
+  deck.src = "about:blank";
+  setTimeout(() => {
+    if (deck.dataset.token === token) deck.src = url;
+  }, 40);
+}
+
+function highlight(blockId) {
+  document.querySelectorAll(".block.on").forEach(el => el.classList.remove("on"));
+  if (!blockId) return;
+  const block = document.getElementById(blockId);
+  if (block) block.classList.add("on");
+}
+
+function nearestBlock(lesson, page) {
+  const blocks = [...document.querySelectorAll("#sheet-" + lesson + " .block")];
+  let best = null;
+  for (const block of blocks) {
+    if (Number(block.dataset.page) <= Number(page)) best = block;
+  }
+  return best || blocks[0] || null;
+}
+
+function showTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll("#tabs button").forEach(btn => {
+    btn.classList.toggle("on", btn.dataset.tab === String(tab));
+  });
+  const concepts = tab === "concepts";
+  document.getElementById("view-concepts").hidden = !concepts;
+  document.getElementById("view-lesson").hidden = concepts;
+  document.getElementById("sheet-concepts").classList.toggle("active", concepts);
+  document.querySelectorAll("#stage-lesson .sheet").forEach(sheet => {
+    sheet.classList.toggle("active", !concepts && sheet.dataset.lesson === String(tab));
+  });
+  document.getElementById("prev").disabled = concepts;
+  document.getElementById("next").disabled = concepts;
+  if (concepts) {
+    loc.textContent = "Concept index";
+    hint.textContent = "Concept index is one A4 page at 12 pt. Click a concept to open the original slides on the left and the matching summary on the right.";
+  } else {
+    state.lesson = Number(tab);
+    const block = state.block && document.getElementById(state.block);
+    const page = block && block.closest("#sheet-" + tab) ? Number(block.dataset.page) : (state.page || 1);
+    openAt(Number(tab), page, block ? block.id : null, false);
+  }
+  requestAnimationFrame(fitVisible);
+}
+
+function openAt(lesson, page, blockId, switchTab) {
+  page = Math.max(1, Math.min(NPAGES[lesson], Number(page) || 1));
+  state.lesson = lesson;
+  state.page = page;
+  state.block = blockId;
+  if (switchTab !== false && state.tab !== String(lesson)) {
+    state.tab = String(lesson);
+    document.querySelectorAll("#tabs button").forEach(btn => {
+      btn.classList.toggle("on", btn.dataset.tab === String(lesson));
+    });
+    document.getElementById("view-concepts").hidden = true;
+    document.getElementById("view-lesson").hidden = false;
+    document.getElementById("sheet-concepts").classList.remove("active");
+    document.querySelectorAll("#stage-lesson .sheet").forEach(sheet => {
+      sheet.classList.toggle("active", sheet.dataset.lesson === String(lesson));
+    });
+    document.getElementById("prev").disabled = false;
+    document.getElementById("next").disabled = false;
+  }
+  if (!blockId) {
+    const near = nearestBlock(lesson, page);
+    blockId = near ? near.id : null;
+    state.block = blockId;
+  }
+  highlight(blockId);
+  const block = blockId ? document.getElementById(blockId) : null;
+  const title = block ? block.querySelector("h2").textContent : "Slides";
+  loc.textContent = "L" + lesson + " · p." + page + " / " + NPAGES[lesson];
+  hint.textContent = "Original slides on the left, Lesson " + lesson + " summary on the right. Showing p." + page + " · " + title + ".";
+  setPdf(lesson, page);
+  requestAnimationFrame(fitVisible);
+}
+
+document.getElementById("tabs").addEventListener("click", (event) => {
+  const btn = event.target.closest("button");
+  if (!btn) return;
+  if (btn.dataset.tab === "concepts") showTab("concepts");
+  else openAt(Number(btn.dataset.tab), state.lesson === Number(btn.dataset.tab) ? state.page : 1, null, true);
+});
+
+document.body.addEventListener("click", (event) => {
+  const concept = event.target.closest("button.concept");
+  if (concept) {
+    openAt(Number(concept.dataset.lesson), Number(concept.dataset.page), concept.dataset.block, true);
+    return;
+  }
+  const block = event.target.closest(".block");
+  if (!block) return;
+  const sheet = block.closest(".sheet");
+  openAt(Number(sheet.dataset.lesson), Number(block.dataset.page), block.id, true);
+});
+
+document.getElementById("prev").addEventListener("click", () => {
+  if (state.tab === "concepts") return;
+  openAt(state.lesson, state.page - 1, null, false);
+});
+document.getElementById("next").addEventListener("click", () => {
+  if (state.tab === "concepts") return;
+  openAt(state.lesson, state.page + 1, null, false);
+});
+
+document.getElementById("print").addEventListener("click", () => {
+  document.querySelectorAll(".print-me").forEach(el => el.classList.remove("print-me"));
+  const sheet = state.tab === "concepts"
+    ? document.getElementById("sheet-concepts")
+    : document.querySelector("#stage-lesson .sheet.active");
+  sheet.classList.add("print-me");
+  const previous = sheet.style.transform;
+  sheet.style.transform = "none";
+  window.print();
+  sheet.style.transform = previous;
+});
+
+window.addEventListener("resize", fitVisible);
+window.addEventListener("load", () => {
+  markLabels();
+  showTab("concepts");
+  fitVisible();
+  if (location.protocol === "file:") {
+    hint.textContent = "The slides load only through the local page. Double-click “Open revision.bat” in this folder, and leave the server window open.";
+  }
+});
+</script>
+</body>
+</html>

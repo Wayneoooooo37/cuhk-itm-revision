@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOTE6756 revision notes</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #1c1917;
+    --muted: #5c564f;
+    --line: #d9d3cb;
+    --paper: #fbfaf8;
+    --well: #e6e1da;
+    --accent: #6b2d7b;
+    --accent-soft: #f4eaf6;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    color: var(--ink);
+    background: #f3f0eb;
+    display: flex;
+    flex-direction: column;
+  }
+  .app-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 14px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { min-width: 180px; }
+  .brand strong { display: block; font-size: 14px; letter-spacing: 0.01em; }
+  .brand span { display: block; color: var(--muted); font-size: 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tab {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    padding: 5px 8px;
+    cursor: pointer;
+  }
+  .tab.on { border-color: var(--accent); color: var(--accent); font-weight: 650; }
+  .layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(640px, 860px);
+  }
+  .slides, .notes { min-width: 0; min-height: 0; }
+  .slides {
+    display: flex;
+    flex-direction: column;
+    background: var(--well);
+    border-right: 1px solid var(--line);
+  }
+  .slide-bar, .notes-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .slide-bar { min-height: 40px; }
+  #slide-label { font-weight: 650; }
+  .spacer { flex: 1; }
+  button.nav, .notes-bar button, .slide-bar a {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    padding: 4px 8px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  #page-input {
+    width: 52px;
+    font: inherit;
+    font-size: 13px;
+    padding: 3px 4px;
+    border: 1px solid var(--line);
+  }
+  #pdf-holder { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; }
+  #pdf-holder iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+  #slide { background: #fff; }
+  .pdf-error { margin: 16px; max-width: 420px; font-size: 14px; line-height: 1.4; }
+  .notes { display: flex; flex-direction: column; background: #e7eaee; }
+  .notes-bar span { color: var(--muted); }
+  #notes { flex: 1; overflow: auto; padding: 16px 14px 24px; }
+  .sheet {
+    width: 210mm;
+    max-width: 100%;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid #dde0e3;
+    color: #243040;
+  }
+  .banner { background: #500778; color: #fff; padding: 16px 18px 14px; }
+  .banner h1 { margin: 0; font-size: 18pt; line-height: 1.2; font-weight: 700; color: #fff; }
+  .banner p { margin: 4px 0 0; font-size: 11pt; line-height: 1.3; color: #f3e9f8; }
+  .cols {
+    column-count: 2;
+    column-gap: 16px;
+    padding: 12px 14px 6px;
+    background: #f8fafc;
+  }
+  .sheet h2 {
+    background: #500778;
+    color: #fff;
+    font-size: 11pt;
+    line-height: 1.25;
+    font-weight: 700;
+    margin: 8px 0 5px;
+    padding: 3px 8px;
+    break-after: avoid;
+    break-inside: avoid;
+  }
+  .sheet-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    padding: 8px 14px 10px;
+    border-top: 3px solid #500778;
+    background: #fff;
+    color: #500778;
+    font-size: 10pt;
+    font-weight: 700;
+  }
+  button.hit, .hit {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    color: #243040;
+    font: inherit;
+    font-size: 12pt;
+    line-height: 1.28;
+    padding: 0 1px 4px;
+    margin: 0;
+    cursor: pointer;
+    break-inside: avoid;
+  }
+  button.hit b, .hit b { color: #500778; }
+  button.hit:hover, .hit:hover { background: #efe6f4; }
+  button.hit.active, .hit.active { background: #e7d8f0; }
+  button.hit:focus-visible, .hit:focus-visible { outline: 2px solid #500778; outline-offset: 1px; }
+  .f { font-family: "Cambria Math", Cambria, "Times New Roman", serif; }
+  .row { display: flex; align-items: flex-start; gap: 4px; break-inside: avoid; }
+  .row .hit { flex: 1; }
+  button.chip {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    border: 1px solid #500778;
+    background: #fff;
+    color: #500778;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 2px 4px;
+    cursor: pointer;
+  }
+  button.chip.active { background: #500778; color: #fff; }
+  table { border-collapse: collapse; width: 100%; margin: 2px 0 4px; font-size: 10.5pt; line-height: 1.25; background: #fff; }
+  th, td { border: 1px solid #c5ccd6; padding: 2px 4px; text-align: left; font-weight: 500; }
+  th { font-weight: 700; background: #edf0f5; color: #3d4654; }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; grid-template-rows: 46vh minmax(0, 1fr); }
+    .brand { display: none; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm 12mm; }
+    body { display: block; height: auto; background: #fff; }
+    .app-bar, .slides, .notes-bar { display: none !important; }
+    .layout, .notes, #notes, .sheet { display: block; height: auto !important; overflow: visible !important; max-width: none; }
+    .sheet { width: auto; border: 0; }
+    .banner, .sheet h2, th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .banner h1 { font-size: 16pt; }
+    .cols { column-count: 2; }
+    button.hit, .hit { background: transparent !important; font-size: 12pt; line-height: 1.22; }
+    .sheet h2 { font-size: 11pt; }
+  }
+</style>
+</head>
+<body>
+<header class="app-bar">
+  <div class="brand">
+    <strong>DOTE6756 revision</strong>
+    <span>Machine Learning for Business I</span>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Weeks"></nav>
+</header>
+<div class="layout">
+  <section class="slides" aria-label="Slides">
+    <div class="slide-bar">
+      <button type="button" class="nav" id="prev">Previous</button>
+      <label>Slide <input id="page-input" type="number" min="1" value="1"> / <span id="page-max">51</span></label>
+      <button type="button" class="nav" id="next">Next</button>
+      <strong id="slide-label">W4 Process · slide 1 of 51</strong>
+      <span class="spacer"></span>
+      <a id="open-pdf" href="W4.pdf#page=1" target="_blank" rel="noopener">Open this slide</a>
+    </div>
+    <div id="pdf-holder"><canvas id="slide"></canvas></div>
+  </section>
+  <section class="notes" aria-label="Revision note">
+    <div class="notes-bar">
+      <span>Click a line. That slide opens on the left, and the line moves up to meet it. Arrow keys move one slide.</span>
+      <span class="spacer"></span>
+      <button type="button" id="print">Print this note</button>
+    </div>
+    <div id="notes"><article class="sheet" id="sheet"></article></div>
+  </section>
+</div>
+<script src="pdf.min.js"></script>
+<script>
+const FILES = {
+  "W4.pdf": { name: "W4 Process", pages: 51 },
+  "W5.pdf": { name: "W5 Linear regression", pages: 23 },
+  "W6.pdf": { name: "W6 KNN", pages: 20 },
+  "W7-1.pdf": { name: "W7-1 Logistic regression", pages: 19 },
+  "W7-2.pdf": { name: "W7-2 Decision trees", pages: 48 },
+  "W8.pdf": { name: "W8 Clustering and PCA", pages: 52 },
+  "Sample_question.pdf": { name: "Practice paper", pages: 2 }
+};
+
+const W = {
+  w4: "W4.pdf",
+  w5: "W5.pdf",
+  w6: "W6.pdf",
+  w71: "W7-1.pdf",
+  w72: "W7-2.pdf",
+  w8: "W8.pdf",
+  paper: "Sample_question.pdf"
+};
+
+function item(file, page, html) { return { file, page, html }; }
+
+const WEEKS = [
+  {
+    id: "w4",
+    tab: "W4 Process",
+    file: W.w4,
+    title: "Week 4 · Machine learning process",
+    sub: "Data preparation, model building, tuning, and evaluation.",
+    foot: "DOTE6756 · Machine learning process · Page 1 of 1",
+    blocks: [
+      { h: "1. Data types and missing data", items: [
+        item(W.w4, 9, "<b>Categorical:</b> nominal (no order, e.g. region) and ordinal (ordered, e.g. a rating). <b>Numerical:</b> continuous or discrete. With an intercept, use k − 1 dummies; the omitted category is the reference (slide 10)."),
+        item(W.w4, 11, "<b>MCAR:</b> purely random, such as a logging glitch. <b>MAR:</b> depends on a recorded feature, such as age. <b>MNAR:</b> depends on the missing value itself, such as income left blank."),
+        item(W.w4, 12, "<b>Impute</b> numbers with the mean, median, KNN, or regression, and categories with the mode, KNN, or a classifier. A 0/1 flag, or a “missing” category, can record the gap.")
+      ]},
+      { h: "2. Outliers, dimension, and scaling", items: [
+        item(W.w4, 13, "<b>Outliers:</b> check before deleting. Z-score or SD if roughly normal; IQR or quantiles if skewed. Remove impossible values. Keep a real extreme, such as fraud."),
+        item(W.w4, 17, "<b>Dimension:</b> bin a number, or collapse categories (states into regions). PCA summarises similar numerical features (slides 15–17)."),
+        item(W.w4, 18, "<b>Scaling</b> is for KNN, neural nets, and regularised regression, not usually for trees. Min–max maps to 0–1. A z-score sets mean 0 and SD 1. Fit it on the training rows. Strong skew, below −1 or above 1: try ln, a square root, or 1/x (slide 19).")
+      ]},
+      { h: "3. Supervised learning and the workflow", items: [
+        item(W.w4, 23, "<b>Regression</b> predicts a number, such as price. <b>Classification</b> predicts a category, such as churn. Labelled data has X and Y; unlabelled data has X only (slides 22–23)."),
+        item(W.w4, 28, "<b>Training</b> learns the pattern. <b>Validation</b> chooses the settings. Hold the test rows out before fitting (slides 2 and 27). The lecture’s churn rule scores 6/6 on training rows and 2/4 on validation rows (slides 28–30).")
+      ]},
+      { h: "4. Fit, bias, variance, and tuning", items: [
+        item(W.w4, 32, "<b>Underfitting</b> is too simple: weak on training and validation. Add features, use a more flexible model, or ease the penalty. <b>Overfitting</b> memorises training noise. A perfect training score need not hold on new data (slides 32–33)."),
+        item(W.w4, 34, "<b>Bias</b> is the gap between the average prediction and the truth. <b>Variance</b> is how much the fit moves when the training sample changes (slides 34–35)."),
+        item(W.w4, 38, "<b>Parameters</b> are learned, such as coefficients. <b>Hyperparameters</b> are preset, such as a penalty or tree depth, and compared by grid search or 5- or 10-fold cross-validation (slides 36–39)."),
+        item(W.w4, 40, "<b>Against overfitting:</b> simplify, drop noise, regularise, cross-validate, stop early, bag (random forest), or collect more representative data.")
+      ]},
+      { h: "5. Performance metrics", items: [
+        item(W.w4, 42, "<b>Regression:</b> MSE, RMSE, and R². <b>Classification:</b> accuracy, a confusion matrix, the ROC curve, and the precision–recall curve."),
+        item(W.w4, 47, "A standard ROC puts the false-positive rate on x and sensitivity on y. The figure on this slide draws sensitivity on x and specificity on y.")
+      ]},
+      { h: "6. Confusion-matrix cheat sheet", items: [
+        item(W.w4, 49, "<b>Recall (sensitivity)</b> = TP / (TP + FN). <b>Specificity</b> = TN / (TN + FP). <b>Precision</b> = TP / (TP + FP). <b>F1</b> = 2 × precision × recall / (precision + recall). <b>Accuracy</b> = (TN + TP) / total."),
+        item(W.w4, 48, "Equal costs support a cutoff of 0.5. Otherwise weight each error by its cost. A screen can be 99% accurate with recall 0 (slide 45). A missed case is costly in disease screening. A false alarm is costly for spam.")
+      ]}
+    ],
+    table: true
+  },
+  {
+    id: "w5",
+    tab: "W5 Regression",
+    file: W.w5,
+    title: "Week 5 · Linear regression",
+    sub: "Wine prices, least squares, subset selection, Ridge and LASSO.",
+    foot: "DOTE6756 · Linear regression · Page 1 of 1",
+    blocks: [
+      { h: "1. The wine model", items: [
+        item(W.w5, 4, "Ashenfelter predicts Bordeaux auction prices without tasting. The outcome is the 1990–91 auction price, standing in for quality. The inputs are age and weather: average growing-season temperature, harvest rain, and winter rain (slides 2–4). The data table is on slide 5."),
+        item(W.w5, 6, "<b>One input:</b> <span class=\"f\">yᵢ = β₀ + β₁xᵢ + εᵢ</span>. Here y is log price and x is temperature. β₀ is the fitted log price at 0°C. β₁ is the change in fitted log price per 1°C. After fitting, <span class=\"f\">ŷᵢ = β̂₀ + β̂₁xᵢ</span>.")
+      ]},
+      { h: "2. How the line is fitted, and how it is scored", items: [
+        item(W.w5, 7, "Choose coefficients to minimise the <b>sum of squared errors</b>, also called the residual sum of squares: <span class=\"f\">SSE = Σ(yᵢ − ŷᵢ)²</span>."),
+        item(W.w5, 8, "<b>MAE</b> = (1/n) Σ |yᵢ − ŷᵢ|, in the outcome’s units. <b>MSE</b> = SSE/n, so large misses count more. <b>RMSE</b> = √(SSE/n), back in the outcome’s units."),
+        item(W.w5, 9, "<b>R²</b> = 1 − SSE/SST. SST is the squared error of predicting the mean for every row. R² = 0 means no gain on that baseline, R² = 1 is a perfect fit, and a negative R² is worse than the mean. Compare models with RMSE, and read MAE and R² beside it (slide 10).")
+      ]},
+      { h: "3. Several predictors, and new rows", items: [
+        item(W.w5, 12, "<b>Multiple regression:</b> <span class=\"f\">yᵢ = β₀ + β₁xᵢ₁ + … + βₖxᵢₖ + εᵢ</span>. Further candidates include harvest rain, winter rain, age in 1990, and the population of France (slide 11)."),
+        item(W.w5, 13, "Training R² climbs and then stalls: AGST 0.44; plus harvest rain 0.71; plus age 0.79; plus winter rain 0.83; plus population still 0.83."),
+        item(W.w5, 14, "Fit on the training rows. Choose predictors and the penalty with validation data or cross-validation. Report RMSE, MAE, and optionally R² once on an untouched test set. A higher training R² does not establish better performance on new rows.")
+      ]},
+      { h: "4. Curves, interactions, and too many inputs", items: [
+        item(W.w5, 15, "<b>Interaction:</b> <span class=\"f\">y = β₀ + β₁x₁ + β₂x₂ + β₃x₁x₂ + ε</span>. The slope of x₁ is then β₁ + β₃x₂, so it is no longer constant. <b>Polynomials:</b> <span class=\"f\">y = β₀ + β₁x + β₂x² + β₃x³ + … + ε</span> are still fitted by least squares."),
+        item(W.w5, 16, "<b>High dimension:</b> very many features, sometimes more features than rows. A high training R² can still be overfitting. The model looks strong on the rows used to build it and weak on rows it has not seen.")
+      ]},
+      { h: "5. Controlling which predictors stay", items: [
+        item(W.w5, 17, "<b>Best subset</b> fits all 2ᵖ combinations. <b>Forward</b> starts empty and adds one predictor at a time, so it can miss a group that works only together. <b>Backward</b> starts full and removes one at a time; the full model can be slow or unstable."),
+        item(W.w5, 18, "Forward example: add study hours, then the better of sleep and nutrition, then test the last variable. Backward: start with all three, drop the one whose removal cuts validation RMSE the most, and stop when no removal helps."),
+        item(W.w5, 19, "Fit each candidate on the training data, compare RMSE on the same validation data, keep the subset with the lowest validation RMSE, and evaluate that chosen model once on the test set.")
+      ]},
+      { h: "6. Ridge and LASSO", items: [
+        item(W.w5, 21, "<b>Ridge</b> minimises <span class=\"f\">SSE + α Σ βⱼ²</span>. The penalty is the squared size of the coefficients, excluding the intercept in the usual statement of the sum over predictors. α = 0 is ordinary least squares. A larger α shrinks coefficients toward zero without setting them exactly to zero."),
+        item(W.w5, 22, "<b>LASSO</b> minimises <span class=\"f\">SSE + α Σ |βⱼ|</span>. A larger α can set some coefficients exactly to zero, so it also selects variables."),
+        item(W.w5, 23, "Both shrink large coefficients, and a larger α strengthens that shrinkage. Prefer LASSO when many features are irrelevant or redundant. Prefer Ridge when most features contribute. The shrinkage adds bias on the training data in exchange for lower variance (slide 20).")
+      ]}
+    ]
+  },
+  {
+    id: "w6",
+    tab: "W6 KNN",
+    file: W.w6,
+    title: "Week 6 · K-nearest neighbour",
+    sub: "Classification, the ECU churn task, distance, and the vote.",
+    foot: "DOTE6756 · K-nearest neighbour · Page 1 of 1",
+    blocks: [
+      { h: "1. Classification, and a one-line recap of penalties", items: [
+        item(W.w6, 4, "<b>Elastic net</b> mixes the two penalties: <span class=\"f\">SSE + α[(1 − λ) Σ βⱼ² + λ Σ |βⱼ|]</span>. Use it when predictors move together and you want both shrinkage and selection. Ridge still suits “most features matter”. LASSO still suits “many features are irrelevant” (slides 2–4)."),
+        item(W.w6, 6, "<b>Classification</b> is supervised learning with a categorical target: a good or bad mortgage, disease or no disease, a threat or an ordinary payment. A <b>lazy</b> learner stores the training rows and does not build a model first. KNN is lazy. An <b>eager</b> learner builds a model first: logistic regression, trees, neural nets.")
+      ]},
+      { h: "2. The ECU question the algorithm has to answer", items: [
+        item(W.w6, 9, "ECU consolidates less-than-container loads. About 41% of 16,000 active customers churn, and sales may notice only after a one- or two-month cycle (slide 8). The task is to flag customers at risk so sales can chase the next booking."),
+        item(W.w6, 11, "One row is a customer on a prediction date. Inputs: days since the last booking, booking count, and volume over the previous 10 weeks. Y = 1 if there is no booking in the next 60 days, and Y = 1 is the event to catch. Estimate P(Y = 1 | X). Customer X is 45 days, 2 bookings, and 8 m³. Recency alone cannot separate the look-alike customers on slide 10.")
+      ]},
+      { h: "3. The algorithm and the distance", items: [
+        item(W.w6, 12, "<b>Steps:</b> choose k; measure the distance from the new row to every training row; keep the k nearest; assign the majority class; repeat on the validation rows; then score the accuracy."),
+        item(W.w6, 13, "<b>Euclidean distance</b> between (x₁,…,xₚ) and (u₁,…,uₚ) is the square root of Σ(xⱼ − uⱼ)². Standardise first, using the training mean and the training standard deviation, so a large-range feature does not dominate.")
+      ]},
+      { h: "4. A majority vote and a distance-weighted vote can disagree", items: [
+        item(W.w6, 14, "Slides 14–15 are the picture of a new point and its neighbours. The arithmetic is on slide 16."),
+        item(W.w6, 16, "New point (0.0500, 0.2500). Neighbour A is class Z and very close. B and C are class Y and farther. <b>Unweighted:</b> Y wins, 2 votes to 1. <b>Weighted</b> by 1/distance: weight(Z) ≈ 227.63 and weight(Y) ≈ 36.58, so Z wins and the estimated P(Z) is about 86.2%.")
+      ]},
+      { h: "5. Choosing k, and more than two classes", items: [
+        item(W.w6, 17, "A small k can overfit, because one noisy neighbour can decide the label. A large k smooths local structure away. Try a range of k on validation or cross-validation. An odd k avoids a tie when votes are unweighted."),
+        item(W.w6, 18, "For several classes, assign the class with the most votes among the k neighbours. The share of neighbours in each class is the probability estimate.")
+      ]},
+      { h: "6. Customer X, and what KNN costs", items: [
+        item(W.w6, 19, "With k = 5, three of the five nearest historical customers made no booking. Estimated P(Y = 1 | X) = 3/5 = 60%. The majority vote predicts no booking in the next 60 days."),
+        item(W.w6, 20, "<b>Advantage:</b> simple, and it assumes no particular formula for the boundary. <b>Disadvantage:</b> almost all the work happens when a new row arrives. Brute-force search grows with rows times features, and in a high dimension the distances become less informative.")
+      ]}
+    ]
+  },
+  {
+    id: "w71",
+    tab: "W7-1 Logistic",
+    file: W.w71,
+    title: "Week 7 · Logistic regression",
+    sub: "File W7-1. Log-odds, a cutoff, and the same ECU customer.",
+    foot: "DOTE6756 · Logistic regression · Page 1 of 1",
+    blocks: [
+      { h: "1. What changes relative to a straight-line regression", items: [
+        item(W.w71, 6, "Linear regression predicts a continuous Y. Logistic regression predicts which class a new row belongs to. The inputs may be categorical, continuous, or both. The class may be binary or one of several."),
+        item(W.w71, 7, "<b>Two steps.</b> First estimate p = P(Y = 1 | X). Then apply a cutoff. At 0.5, predict class 1 when p is at least 0.5.")
+      ]},
+      { h: "2. Odds, logit, and the probability curve", items: [
+        item(W.w71, 9, "A linear score β₀ + β₁X₁ + … is not guaranteed to fall between 0 and 1, so it is not used as the probability. <b>Odds</b> = p / (1 − p), which are positive. The <b>logit</b> is log(p / (1 − p)), and that is what the model treats as linear in the inputs."),
+        item(W.w71, 10, "Inverting the logit gives <span class=\"f\">p = eᶻ / (1 + eᶻ)</span>, with <span class=\"f\">z = β₀ + β₁X₁ + … + βₖXₖ</span>. The result is always between 0 and 1.")
+      ]},
+      { h: "3. How the coefficients are chosen", items: [
+        item(W.w71, 11, "<b>Maximum likelihood:</b> for a proposed β, a row labelled 1 contributes pᵢ and a row labelled 0 contributes 1 − pᵢ. Multiply across independent training rows, and choose β to make the observed labels as probable as possible."),
+        item(W.w71, 12, "The log likelihood ranks coefficients the same way as the likelihood. <b>Log loss</b> flips the sign and averages: <span class=\"f\">J(β) = −(1/n) Σ [yᵢ log pᵢ + (1 − yᵢ) log(1 − pᵢ)]</span>. Substitute the logistic curve for pᵢ and solve numerically.")
+      ]},
+      { h: "4. The cutoff is a business choice", items: [
+        item(W.w71, 13, "Flag a customer when P(Y = 1 | X) is at least t. A predicted probability of 0.65 is flagged at t = 0.5 and left alone at t = 0.7."),
+        item(W.w71, 14, "A <b>large t</b> cuts false positives (flagged, but they book) and raises false negatives (not flagged, and they do not book). A <b>small t</b> does the opposite. If the two errors are equally costly, consider t = 0.5, which predicts the more likely class.")
+      ]},
+      { h: "5. The ECU numbers", items: [
+        item(W.w71, 15, "Fitted log-odds of no booking: <span class=\"f\">z = −1 + 0.08R − 0.40F − 0.10V</span>. R is days since the last booking, F is bookings in 10 weeks, V is volume in m³. Holding the others fixed, one more day raises the log-odds by 0.08, one more booking lowers them by 0.40, and one more m³ lowers them by 0.10."),
+        item(W.w71, 16, "Customer X: R = 45, F = 2, V = 8. Then z = −1 + 0.08(45) − 0.40(2) − 0.10(8) = 1. Probability = 1 / (1 + e⁻¹) ≈ 0.731. At a 70% cutoff, 73.1% is high enough to flag X for sales.")
+      ]},
+      { h: "6. Choosing the model, and more than two classes", items: [
+        item(W.w71, 17, "Fit KNN and logistic regression on the training data. Compare settings and cutoffs on the same validation data, counting missed non-bookers and false flags, and respecting how many customers sales can actually call. Evaluate the chosen model and cutoff once on an untouched test set."),
+        item(W.w71, 18, "<b>Multinomial:</b> for classes A, B, and C, with C as the reference, the log-odds of A versus C and of B versus C are each linear (slide 19). The three probabilities share the denominator 1 + e^(α·x) + e^(β·x), and P(C) is 1 over that denominator.")
+      ]}
+    ]
+  },
+  {
+    id: "w72",
+    tab: "W7-2 Trees",
+    file: W.w72,
+    title: "Decision trees, forests, and class imbalance",
+    sub: "File W7-2. The title slide says Week 8, Decision Tree.",
+    foot: "DOTE6756 · Decision trees · Page 1 of 1",
+    blocks: [
+      { h: "1. One tree", items: [
+        item(W.w72, 5, "A tree predicts a class or a number from labelled rows. Depth is the longest root-to-leaf path; the walk-or-bus example has depth 2. The same rules are boxes in the feature space (slides 3–6)."),
+        item(W.w72, 11, "Split a numeric feature at a threshold and repeat inside each child. <b>Gini</b> = 1 − Σ pᵢ². <b>Entropy</b> = −Σ pᵢ log₂ pᵢ. A pure node scores 0. Choose the lower weighted child impurity, (nL/n)GL + (nR/n)GR. In the example, 0.2995 beats 0.4737 (slides 8–12)."),
+        item(W.w72, 14, "Stop before every leaf is tiny, or the tree fits noise. The leaf label is the majority, a 0.5 cutoff when there are two classes, and the probability is the class share. Drop a new row down the tree. Score with accuracy, precision, recall, and F1 (slides 13–16)."),
+        item(W.w72, 18, "<b>Pre-prune</b> with depth, leaf count, or a minimum number of rows. <b>Post-prune</b> by minimising R(T) + α × (number of leaves). α = 0 keeps the full tree. A very large α leaves one node (slides 17–18)."),
+        item(W.w72, 21, "A regression tree stores the mean in the leaf and uses MSE. A small tree is easy to explain and usually needs no scaling. A deep tree fits noise, can change when the sample changes, and the greedy search can miss a better tree (slides 20–21).")
+      ]},
+      { h: "2. Forests, boosting, and imbalance", items: [
+        item(W.w72, 25, "<b>Bagging</b> averages bootstrap samples. A <b>random forest</b> also tries only a random subset of features at each split, then averages class probabilities or predicted values. It is more stable than one tree and can still overfit (slides 23–27)."),
+        item(W.w72, 30, "<b>Gradient boosting</b> adds learning-rate × a small tree fitted to the current residuals. Spending example, rate 0.5, one split at 50 minutes: start at the mean $40, then $32 or $52, then $28 or $58. Choose the rate, the number of rounds, and the tree size on validation data (slides 29–33)."),
+        item(W.w72, 35, "If 90.4% decline a loan, “always decline” is 90.4% accurate and has 0% recall on acceptances. Use precision, recall, and F1."),
+        item(W.w72, 37, "<b>Class weights</b> add no rows. With 90 and 10 rows, balanced weights are about 0.556 and 5. Undersampling drops majority rows. Oversampling repeats minority rows. <b>SMOTE:</b> A = (20, 2), B = (40, 4), λ = 0.25 gives (25, 2.5). SMOTENC is for mixed types (slides 36–40)."),
+        item(W.w72, 41, "In the example, cutoff 0.5 has precision 100% and recall 50%; cutoff 0.3 has precision 67% and recall 100%. Split before resampling, resample only the training fold, and fix the threshold before the test (slide 42)."),
+        item(W.w72, 48, "<b>Checklist:</b> use only inputs known at prediction time, fit preprocessing on the training fold, beat a baseline on validation, then one test. Weak on both means too little flexibility. Strong only on training means noise (slides 44–48).")
+      ]}
+    ]
+  },
+  {
+    id: "w8",
+    tab: "W8 Cluster & PCA",
+    file: W.w8,
+    title: "Week 8 · Unsupervised learning",
+    sub: "File W8. The title slide says Week 8, Unsupervised Learning. Clustering and principal components.",
+    foot: "DOTE6756 · Unsupervised learning · Page 1 of 1",
+    blocks: [
+      { h: "1. No target variable", items: [
+        item(W.w8, 2, "Clustering and PCA use the inputs only. Supervised learning also needs a known outcome. A grouping has no single score: use a number together with domain judgment, and some methods can leave sparse rows as noise (slides 2–5)."),
+        item(W.w8, 7, "Example: group customers by spending, visits, and discount purchases, with no segment labels. The same idea groups stores by category sales (slide 8).")
+      ]},
+      { h: "2. Distance", items: [
+        item(W.w8, 11, "Normalise unless one feature should dominate. From (5, 5) to (8, 9), Euclidean distance is 5 and Manhattan distance is 7 (slide 12)."),
+        item(W.w8, 13, "For binary features, a is both 0 and d is both 1. Matching (a + d) / p counts shared zeros. Jaccard d / (b + c + d) does not. <b>Gower</b> averages mixed-type similarities; distance is 1 minus that, and a shared 0 on an asymmetric binary feature is ignored (slide 14)."),
+        item(W.w8, 15, "<b>Linkage:</b> single = nearest pair, complete = farthest pair, average = mean of the cross pairs, centroid = distance between means.")
+      ]},
+      { h: "3. How to judge a grouping", items: [
+        item(W.w8, 16, "If the groups are the final description, do not split the data. If a cluster id will enter a supervised model, fit scaling and clustering on the training rows only."),
+        item(W.w8, 21, "With labels, the adjusted Rand index corrects for chance. Without labels, an elbow plots K-means SSE against k; the example flattens after 3 and reflects cohesion only (slides 17–20). <b>Silhouette</b> (b − a) / max(b, a) also reflects separation. The worked mean is about 0.41. Roughly, 0.5 or above is stronger, 0.25 to 0.5 is moderate, and below 0.25 is weak (slides 21–23).")
+      ]},
+      { h: "4. Four algorithms", items: [
+        item(W.w8, 25, "<b>K-means:</b> choose k, assign each row to the nearest centre, move the centre to the mean, and repeat. Every row is assigned. Isolating the extreme value 30 gives SSE 100; merging it gives 334.75. Check 30 before keeping that centre (slide 28)."),
+        item(W.w8, 32, "<b>Hierarchical:</b> start from one row per group and merge. An early merge cannot be undone. In the worked cut, k = 3 has mean silhouette about 0.871, the best of k = 2, 3, and 4. A one-point cluster scores 0 (slides 30–33)."),
+        item(W.w8, 36, "<b>MeanShift</b> has no preset k. Bandwidth 1.5 ends in two groups; bandwidth 10 ends in one (slides 35–36). <b>DBSCAN</b> uses epsilon and minPoints. Core, border, and noise. It can find irregular shapes and struggles when groups have different densities (slides 40–42).")
+      ]},
+      { h: "5. Principal components", items: [
+        item(W.w8, 46, "PCA replaces numeric columns with weighted sums. Centre first, and scale when units differ. Café means are 100, so D (110, 120) becomes (10, 20). <span class=\"f\">PC1 = (X + Y) / √2</span> ≈ 21.2 and explains 360 of 400, which is 90% (slides 44–48)."),
+        item(W.w8, 51, "<span class=\"f\">PC2 = (Y − X) / √2</span> keeps the coffee-versus-tea mix that PC1 gives D and E in common. PC2 is the other 10%. A 95% target needs both components. Explaining 90% of the variance is not 90% accuracy. Fit scaling and PCA on the training rows only when the scores will be used in a later model (slides 49–52).")
+      ]}
+    ]
+  },
+  {
+    id: "paper",
+    tab: "Past paper",
+    file: W.paper,
+    title: "Practice paper · which concept each question uses",
+    sub: "Last year’s practice paper. These questions will not be reused. Each line names the concept that answers it.",
+    foot: "DOTE6756 · Practice paper mapped to Weeks 4 and 5 · Page 1 of 1",
+    paper: true,
+    blocks: [
+      { h: "Question 1 · true", items: [
+        item(W.w4, 23, "Linear regression can predict a continuous outcome, such as a house price. <b>True.</b> Concept: regression predicts a number (Week 4, slide 23). The line itself is Week 5, slides 4–6.", null, 1)
+      ]},
+      { h: "Question 2 · false", items: [
+        item(W.w4, 32, "A perfect training score will always be perfect on new data. <b>False: overfitting.</b> The fit can memorise noise (Week 4, slides 32–35). A higher training R² is not evidence about new rows (Week 5, slides 14 and 16).", null, 1)
+      ]},
+      { h: "Question 3 · classification", items: [
+        item(W.w4, 23, "Will a customer cancel, yes or no? <b>Classification,</b> because the outcome is a category (Week 4, slide 23). KNN and logistic regression are the later methods for this yes/no task (Week 6, slide 6).", null, 1)
+      ]},
+      { h: "Question 4a · plug in the line · 2 marks", items: [
+        item(W.w5, 12, "Sales = 20 + 3 × Advertising + 2 × Staff, with sales and advertising in thousands of dollars. Spend $5,000 and staff is 4. Advertising is 5, not 5,000. 20 + 3×5 + 2×4 = 43, so <b>$43,000.</b> Concept: substitute into a multiple regression, in the units of the equation (Week 5, slides 6 and 12).", null, 2)
+      ]},
+      { h: "Question 4b · the coefficient 3 · 2 marks", items: [
+        item(W.w5, 6, "Holding staff constant, an extra $1,000 of advertising is associated with <b>$3,000</b> higher predicted sales. Concept: β₁ is the change in the fitted outcome per one unit of that input, with the other inputs held fixed (Week 5, slide 6). An interaction would make that slope depend on staff (slide 15). This is not a log-odds coefficient (Week 7, slide 15).", null, 2)
+      ]},
+      { h: "Question 4c · choose by validation RMSE · 2 marks", items: [
+        item(W.w5, 14, "A: training RMSE 2.0, validation 3.0. B: training 1.0, validation 5.0, in thousands of dollars. <b>Choose A.</b> B fits the training rows better and then does worse on new rows, which is overfitting. Concept: select on validation RMSE, not training RMSE (Week 5, slides 8–10, 14, and 19; Week 4, slides 27–33).", null, 2)
+      ]},
+      { h: "Same habits later in the course", items: [
+        item(W.w71, 16, "Question 4a is the linear version of the ECU logistic plug-in: z = −1 + 0.08(45) − 0.40(2) − 0.10(8) = 1, so the probability is about 0.731 (Week 7, slide 16). Keep the units of the fitted equation."),
+        item(W.w5, 19, "Questions 2 and 4c are the same selection rule as choosing k (Week 6, slide 17), a logistic cutoff (Week 7, slide 17), and tree or boosting settings (file W7-2, slides 17, 32, and 48). Fit on training rows. Choose on validation rows.")
+      ]}
+    ]
+  }
+];
+
+const state = { weekId: "w4", file: W.w4, page: 1 };
+
+function render(week) {
+  const sheet = document.getElementById("sheet");
+  const parts = [];
+  const matrix = "<div class=\"hit\" role=\"button\" tabindex=\"0\" data-file=\"" + W.w4 + "\" data-page=\"44\"><table><tr><th></th><th>Predicted negative (0)</th><th>Predicted positive (1)</th></tr><tr><th>Actual negative (0)</th><td>True negative</td><td>False positive, Type I</td></tr><tr><th>Actual positive (1)</th><td>False negative, Type II</td><td>True positive</td></tr></table></div>";
+  parts.push("<header class=\"banner\"><h1>" + week.title + "</h1><p>" + week.sub + "</p></header><div class=\"cols\">");
+  week.blocks.forEach(function (block) {
+    parts.push("<h2>" + block.h + "</h2>");
+    if (week.id === "w4" && block.h.indexOf("6.") === 0) parts.push(matrix);
+    block.items.forEach(function (it) {
+      const chip = it.q
+        ? "<button type=\"button\" class=\"chip\" data-file=\"" + W.paper + "\" data-page=\"" + it.q + "\">" + it.chip + "</button>"
+        : "";
+      const button = "<button type=\"button\" class=\"hit\" data-file=\"" + it.file + "\" data-page=\"" + it.page + "\">" + it.html + "</button>";
+      parts.push(chip ? "<div class=\"row\">" + button + chip + "</div>" : button);
+    });
+  });
+  parts.push("</div><footer class=\"sheet-foot\"><span>" + week.foot.replace(" · Page 1 of 1", "") + "</span><span>Page 1 of 1</span></footer>");
+  sheet.innerHTML = parts.join("");
+}
+
+function itemQ(file, page, html, q) {
+  return { file: file, page: page, html: html, q: q };
+}
+
+const pdfCache = {};
+let renderToken = 0;
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
+
+function showPdf(file, page) {
+  const meta = FILES[file];
+  const safePage = Math.min(meta.pages, Math.max(1, page));
+  state.file = file;
+  state.page = safePage;
+  document.getElementById("slide-label").textContent = meta.name + " · slide " + safePage + " of " + meta.pages;
+  document.getElementById("page-max").textContent = String(meta.pages);
+  const input = document.getElementById("page-input");
+  input.max = String(meta.pages);
+  input.value = String(safePage);
+  document.getElementById("open-pdf").href = file + "#page=" + safePage;
+  drawSlide(file, safePage);
+}
+
+function showIframe(file, page) {
+  const holder = document.getElementById("pdf-holder");
+  holder.innerHTML = '<iframe id="pdf" title="Lecture slides" src="' + file + "#page=" + page + '&zoom=page-fit"></iframe>';
+}
+
+async function drawSlide(file, page) {
+  const token = ++renderToken;
+  const holder = document.getElementById("pdf-holder");
+  if (!window.pdfjsLib) { showIframe(file, page); return; }
+  let canvas = document.getElementById("slide");
+  if (!canvas) {
+    holder.innerHTML = '<canvas id="slide"></canvas>';
+    canvas = document.getElementById("slide");
+  }
+  try {
+    if (!pdfCache[file]) pdfCache[file] = pdfjsLib.getDocument(file).promise;
+    const doc = await pdfCache[file];
+    if (token !== renderToken) return;
+    const pdfPage = await doc.getPage(page);
+    if (token !== renderToken) return;
+    const base = pdfPage.getViewport({ scale: 1 });
+    const scale = Math.min(Math.max(holder.clientWidth, 240) / base.width, Math.max(holder.clientHeight, 240) / base.height);
+    const viewport = pdfPage.getViewport({ scale: scale });
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    await pdfPage.render({ canvasContext: canvas.getContext("2d", { alpha: false }), viewport: viewport }).promise;
+  } catch (err) {
+    if (token !== renderToken) return;
+    showIframe(file, page);
+  }
+}
+
+function setActive(el) {
+  document.querySelectorAll(".hit.active, .chip.active").forEach(function (node) { node.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function align(el) {
+  const scroller = document.getElementById("notes");
+  const top = el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+  scroller.scrollTo({ top: Math.max(0, top - 4), behavior: "smooth" });
+}
+
+function activate(el) {
+  setActive(el);
+  align(el);
+  showPdf(el.dataset.file, Number(el.dataset.page));
+}
+
+function findHit(file, page) {
+  const hits = Array.from(document.querySelectorAll("#sheet [data-file]")).filter(function (el) {
+    return el.dataset.file === file;
+  });
+  const exact = hits.filter(function (el) { return Number(el.dataset.page) === page; });
+  if (exact.length) return exact[0];
+  let best = null;
+  hits.forEach(function (el) {
+    const p = Number(el.dataset.page);
+    if (p < page && (!best || p > Number(best.dataset.page))) best = el;
+  });
+  return best;
+}
+
+function step(delta) {
+  const meta = FILES[state.file];
+  const page = Math.min(meta.pages, Math.max(1, state.page + delta));
+  if (page === state.page) return;
+  showPdf(state.file, page);
+  const el = findHit(state.file, page);
+  if (el) {
+    setActive(el);
+    align(el);
+  }
+}
+
+function showWeek(id) {
+  const week = WEEKS.find(function (w) { return w.id === id; });
+  state.weekId = id;
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    const on = tab.dataset.week === id;
+    tab.classList.toggle("on", on);
+    if (on) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  });
+  render(week);
+  document.getElementById("notes").scrollTop = 0;
+  setActive(null);
+  showPdf(week.file, 1);
+}
+
+function fixPaperItems() {
+  const paper = WEEKS.find(function (w) { return w.id === "paper"; });
+  const marks = [
+    ["Q1", 1],
+    ["Q2", 1],
+    ["Q3", 1],
+    ["Q4", 2],
+    ["Q4", 2],
+    ["Q4", 2]
+  ];
+  marks.forEach(function (mark, index) {
+    const line = paper.blocks[index].items[0];
+    line.chip = mark[0];
+    line.q = mark[1];
+  });
+}
+
+document.getElementById("tabs").innerHTML = WEEKS.map(function (week) {
+  return "<button type=\"button\" class=\"tab\" data-week=\"" + week.id + "\">" + week.tab + "</button>";
+}).join("");
+
+document.getElementById("tabs").addEventListener("click", function (event) {
+  const tab = event.target.closest(".tab");
+  if (!tab) return;
+  showWeek(tab.dataset.week);
+});
+
+document.getElementById("notes").addEventListener("click", function (event) {
+  const el = event.target.closest("[data-file]");
+  if (!el || !document.getElementById("sheet").contains(el)) return;
+  activate(el);
+});
+
+document.getElementById("notes").addEventListener("keydown", function (event) {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const el = event.target.closest("[data-file]");
+  if (!el) return;
+  event.preventDefault();
+  activate(el);
+});
+
+document.getElementById("prev").addEventListener("click", function () { step(-1); });
+document.getElementById("next").addEventListener("click", function () { step(1); });
+document.getElementById("page-input").addEventListener("change", function (event) {
+  const page = Number(event.target.value);
+  if (!page) return;
+  showPdf(state.file, page);
+  const el = findHit(state.file, state.page);
+  if (el) { setActive(el); align(el); }
+});
+document.getElementById("print").addEventListener("click", function () { window.print(); });
+window.addEventListener("resize", function () {
+  clearTimeout(window.__slideResize);
+  window.__slideResize = setTimeout(function () { drawSlide(state.file, state.page); }, 150);
+});
+document.addEventListener("keydown", function (event) {
+  if (event.target.matches("input, textarea")) return;
+  if (event.key === "ArrowRight") { event.preventDefault(); step(1); }
+  if (event.key === "ArrowLeft") { event.preventDefault(); step(-1); }
+});
+
+fixPaperItems();
+showWeek("w4");
+</script>
+</body>
+</html>
