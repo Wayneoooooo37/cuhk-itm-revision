@@ -6,19 +6,19 @@
 <title>DOTE 5110 · Revision</title>
 <style>
   :root {
-    --ink: #111;
-    --muted: #333;
-    --rule: #111;
+    --ink: #243040;
+    --muted: #5c6b73;
+    --navy: #1b3a4b;
+    --teal: #1a7a72;
+    --rule: #d7e0e4;
     --paper: #fff;
-    --desk: #f2f2f2;
-    --bar: #fff;
-    --bar-text: #111;
-    --mark: #fff4bf;
+    --desk: #eef2f3;
+    --mark: #e7f4f2;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
-    font-family: Calibri, "Segoe UI", Arial, sans-serif;
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
     color: var(--ink);
     background: var(--desk);
     height: 100%;
@@ -71,12 +71,12 @@
     display: grid;
     place-items: start center;
     overflow: auto;
-    background: #e6e6e6;
-    padding: 10px 8px 18px;
+    background: var(--desk);
+    padding: 18px 12px 28px;
   }
   #view-lesson {
     display: grid;
-    grid-template-columns: minmax(280px, 1fr) minmax(0, 210mm);
+    grid-template-columns: minmax(280px, 1fr) minmax(420px, 860px);
     min-height: 0;
   }
   #view-concepts[hidden], #view-lesson[hidden] { display: none !important; }
@@ -85,92 +85,148 @@
   body.notes-only #next,
   body.notes-only .loc { display: none; }
   body.notes-only #view-lesson {
-    grid-template-columns: minmax(0, 210mm);
+    grid-template-columns: minmax(0, 920px);
     justify-content: center;
   }
   .brand a { color: inherit; text-decoration: none; }
   .brand a:hover { text-decoration: underline; }
   #pdf-pane {
     min-width: 0;
-    background: #e6e6e6;
+    background: #e4ebed;
     display: flex;
     flex-direction: column;
-    border-right: 1px solid #ccc;
+    border-right: 1px solid #d7e0e4;
   }
-  #deck { flex: 1; width: 100%; border: 0; background: #e6e6e6; }
+  #deck { flex: 1; width: 100%; border: 0; background: #e4ebed; }
   #stage-lesson {
     min-width: 0;
     overflow: auto;
-    background: #e6e6e6;
-    padding: 10px 8px 18px;
-    container-type: inline-size;
-    container-name: stage;
+    background: var(--desk);
+    padding: 18px 12px 28px;
   }
   .sheet {
-    width: min(210mm, 100%);
+    width: min(860px, 100%);
     height: auto;
     background: #fff;
-    color: #111;
-    font-family: Calibri, "Segoe UI", Arial, sans-serif;
-    font-size: 12pt;
-    line-height: 1.15;
-    padding: 8mm 9mm 7mm;
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.45;
+    padding: 28px 36px 22px;
     display: none;
     flex-direction: column;
+    border: 1px solid #e3eaed;
   }
   .sheet.active { display: flex; }
-  .mast { display: none; }
-  .foot {
-    border-top: 1pt solid #111;
-    padding-top: 1mm;
-    margin-top: 2mm;
-    font-size: 12pt;
-    color: #111;
+  .mast {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 18px;
+    color: #8a97a0;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
-  .foot-row { display: flex; justify-content: space-between; gap: 8px; }
-  .guide { margin-top: 0.4mm; }
+  .foot {
+    border-top: 2px solid var(--teal);
+    padding-top: 8px;
+    margin-top: 18px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: #3d4c55;
+  }
+  .foot-row { display: flex; justify-content: space-between; gap: 12px; }
+  .foot-row span:last-child { color: #8a97a0; white-space: nowrap; }
+  .guide { margin-top: 4px; }
   h1 {
-    font-family: Calibri, "Segoe UI", Arial, sans-serif;
-    font-size: 12pt;
+    font-size: 32px;
     line-height: 1.15;
     font-weight: 700;
-    text-align: center;
-    margin: 0 0 2mm;
+    text-align: left;
+    color: var(--navy);
+    margin: 0 0 6px;
+  }
+  .dek {
+    margin: 0 0 12px;
+    color: var(--teal);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .lede { margin: 0 0 4px; }
+  .source {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 14px;
+    font-style: italic;
   }
   .sheet-body { overflow: visible; }
-  .cols { columns: 2; column-gap: 7mm; }
-  @container stage (max-width: 760px) {
-    .cols { columns: 1; }
-  }
+  .cols { columns: 1; }
   h2 {
-    font-size: 12pt;
-    line-height: 1.15;
+    font-size: 20px;
+    line-height: 1.25;
     font-weight: 700;
-    margin: 1.8mm 0 0.2mm;
+    color: var(--teal);
+    margin: 18px 0 6px;
     break-after: avoid;
   }
-  .cols h2:first-child { margin-top: 0; }
-  p { margin: 0; }
-  .block { cursor: pointer; }
+  .cols h2:first-child { margin-top: 8px; }
+  p { margin: 0 0 8px; }
+  .block { cursor: pointer; margin: 0 0 4px; border-radius: 2px; }
   .block.on { background: var(--mark); }
-  .block:hover { background: #f7f7f7; }
+  .block:hover { background: #f4f8f8; }
   .block.on:hover { background: var(--mark); }
-  button.concept {
+  button.concept, button.jump {
     font: inherit;
-    font-size: 12pt;
     color: inherit;
     background: none;
     border: 0;
     padding: 0;
     margin: 0;
     cursor: pointer;
-    text-decoration: none;
+    text-align: left;
   }
-  button.concept:hover { background: var(--mark); }
-  .lesson-block { margin: 0 0 1.4mm; }
+  button.concept:hover, button.jump:hover { background: var(--mark); }
+  table.map button.jump { font-weight: 650; color: var(--navy); }
+  .lesson-block { margin: 0 0 8px; break-inside: avoid; }
   .eq { font-variant-numeric: tabular-nums; }
+  table.map {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 14px;
+    font-size: 14.5px;
+    line-height: 1.35;
+    table-layout: fixed;
+  }
+  table.map th:first-child,
+  table.map td:first-child { width: 18%; white-space: nowrap; }
+  table.map th:nth-child(2),
+  table.map td:nth-child(2) { width: 16%; white-space: nowrap; }
+  table.map th {
+    text-align: left;
+    font-weight: 650;
+    color: #4d5c66;
+    background: #f4f7f8;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e1e7ea;
+  }
+  table.map td {
+    padding: 10px;
+    border-bottom: 1px solid #e6ecee;
+    vertical-align: top;
+  }
+  .template {
+    margin: 0 0 4px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--teal);
+  }
+  @media (max-width: 720px) {
+    .sheet { padding: 18px 16px 16px; }
+    h1 { font-size: 26px; }
+    #view-lesson { grid-template-columns: minmax(0, 1fr); }
+  }
   @media print {
-    @page { size: A4 portrait; margin: 0; }
+    @page { size: A4 portrait; margin: 14mm 16mm; }
     html, body { height: auto; overflow: visible; background: white; }
     .bar, .hint, #pdf-pane { display: none !important; }
     #view-concepts, #view-lesson {
@@ -181,16 +237,10 @@
       padding: 0;
     }
     #stage-lesson { display: block; padding: 0; overflow: visible; background: white; }
-    .sheet { display: none !important; transform: none !important; margin: 0 !important; width: 210mm !important; height: 297mm !important; padding: 8mm 9mm 7mm !important; }
-    .sheet.print-me {
-      display: flex !important;
-      position: relative;
-      left: 0;
-      top: 0;
-    }
-    .sheet.print-me .sheet-body { flex: 1; min-height: 0; overflow: hidden; }
-    .sheet.print-me .cols { columns: 2 !important; height: 100%; }
+    .sheet { display: none !important; width: auto !important; height: auto !important; padding: 0 !important; border: 0; }
+    .sheet.print-me { display: block !important; }
     .block.on, .block:hover { background: transparent !important; }
+    h1, h2, .dek, table.map th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
 </head>
@@ -211,15 +261,33 @@
   <button type="button" class="pager" id="prev" disabled>Prev</button>
   <button type="button" class="pager" id="next" disabled>Next</button>
   <div class="loc" id="loc">Concept index</div>
-  <button type="button" class="printbtn" id="print" title="Prints this sheet at 12 pt on one A4. In the print dialog set margins to None and scale to 100%.">Print this A4</button>
+  <button type="button" class="printbtn" id="print" title="Prints the note you are reading.">Print this note</button>
 </header>
-<div class="hint" id="hint">Concept index is one A4 page at 12 pt. Click a concept to open the original slides on the left and the matching summary on the right.</div>
+<div class="hint" id="hint">Click a lesson or a concept. The summary opens here, and the matching slide opens beside it when the lecture file is on this computer.</div>
 
 <div id="view-concepts">
   <article class="sheet active" id="sheet-concepts" data-lesson="concepts">
-    <div class="mast"><span>DOTE 5110 · Statistical Analysis · 2026</span><span>Lessons 1–8</span></div>
-    <h1>Statistical Analysis &amp; Summary Cheat Sheet</h1>
+    <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lessons 1–8</span></div>
+    <h1>Statistical Analysis</h1>
+    <p class="dek">DOTE 5110 · Final exam review · Lessons 1–8</p>
     <div class="sheet-body">
+      <p class="lede">These notes run from how a data set is built, through description and inference, to regression, prediction, and causal claims. Click a lesson or a concept name to open that summary. Where the slides are on this computer, the matching page opens beside the note.</p>
+      <table class="map">
+        <thead>
+          <tr><th>Lesson</th><th>Chapters</th><th>Main question</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><button type="button" class="jump" data-lesson="1" data-page="9" data-block="l1-structure">Lesson 1</button></td><td>1–2</td><td>Can this data support the decision we need to make?</td></tr>
+          <tr><td><button type="button" class="jump" data-lesson="2" data-page="7" data-block="l2-eda">Lesson 2</button></td><td>3–4</td><td>What can we learn from the data, and what further evidence would action require?</td></tr>
+          <tr><td><button type="button" class="jump" data-lesson="3" data-page="7" data-block="l3-infer">Lesson 3</button></td><td>5–6</td><td>Does the evidence support action, or could the pattern be chance?</td></tr>
+          <tr><td><button type="button" class="jump" data-lesson="4" data-page="7" data-block="l4-reg">Lesson 4</button></td><td>7–8</td><td>How does the average outcome move with X, and when is a straight line the wrong summary?</td></tr>
+          <tr><td><button type="button" class="jump" data-lesson="5" data-page="8" data-block="l5-se">Lesson 5</button></td><td>9–10</td><td>How sure is the slope, and does it survive once other factors are in the equation?</td></tr>
+          <tr><td><button type="button" class="jump" data-lesson="6" data-page="7" data-block="l6-task">Lesson 6</button></td><td>13–14</td><td>Which model will still work on new cases, and how do we check before anyone uses it?</td></tr>
+          <tr><td><button type="button" class="jump" data-lesson="7" data-page="7" data-block="l7-why">Lesson 7</button></td><td>19–20</td><td>Will this action change the outcome, and what comparison would make that claim credible?</td></tr>
+          <tr><td><button type="button" class="jump" data-lesson="8" data-page="7" data-block="l8-cond">Lesson 8</button></td><td>19</td><td>Which variables should be held fixed so an observational comparison is a cause, not a distortion?</td></tr>
+        </tbody>
+      </table>
+      <p class="template"><b>Exam answer template:</b> Name the outcome, its scale and the unit of observation. Give the estimate with its units and comparison group or controls. State the relevant uncertainty or validation metric. End with the main limitation, especially if causality or generalization is at issue.</p>
       <div class="cols">
         <section class="lesson-block">
           <h2>1. Origins of Data and Preparation</h2>
@@ -476,8 +544,10 @@
   </div>
   <div id="stage-lesson">
     <article class="sheet" id="sheet-1" data-lesson="1">
-      <div class="mast"><span>DOTE 5110 · Lesson 1 · Ch. 1–2</span><span>104 slides</span></div>
-      <h1>Origins of Data &amp; Summary Cheat Sheet</h1>
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 1</span></div>
+      <h1>Origins of Data</h1>
+      <p class="dek">DOTE 5110 · Lesson 1 · Chapters 1–2</p>
+      <p class="source">Source: Lesson1.pdf.</p>
       <div class="sheet-body"><div class="cols">
         <section class="block" id="l1-structure" data-page="9">
           <h2>1. The Data Table</h2>
@@ -529,8 +599,10 @@
     </article>
 
     <article class="sheet" id="sheet-2" data-lesson="2">
-      <div class="mast"><span>DOTE 5110 · Lesson 2 · Ch. 3–4</span><span>172 slides</span></div>
-      <h1>EDA and Association &amp; Summary Cheat Sheet</h1>
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 2</span></div>
+      <h1>EDA and Association</h1>
+      <p class="dek">DOTE 5110 · Lesson 2 · Chapters 3–4</p>
+      <p class="source">Source: Lesson2(1).pdf.</p>
       <div class="sheet-body"><div class="cols">
         <section class="block" id="l2-eda" data-page="7">
           <h2>1. EDA before a Model</h2>
@@ -584,8 +656,10 @@
     </article>
 
     <article class="sheet" id="sheet-3" data-lesson="3">
-      <div class="mast"><span>DOTE 5110 · Lesson 3 · Ch. 5–6</span><span>84 slides</span></div>
-      <h1>Inference and Tests &amp; Summary Cheat Sheet</h1>
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 3</span></div>
+      <h1>Inference and Tests</h1>
+      <p class="dek">DOTE 5110 · Lesson 3 · Chapters 5–6</p>
+      <p class="source">Source: Lesson3.pdf.</p>
       <div class="sheet-body"><div class="cols">
         <section class="block" id="l3-infer" data-page="7">
           <h2>1. Two Generalizations</h2>
@@ -636,8 +710,10 @@
     </article>
 
     <article class="sheet" id="sheet-4" data-lesson="4">
-      <div class="mast"><span>DOTE 5110 · Lesson 4 · Ch. 7–8</span><span>137 slides</span></div>
-      <h1>Simple Regression &amp; Summary Cheat Sheet</h1>
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 4</span></div>
+      <h1>Simple Regression</h1>
+      <p class="dek">DOTE 5110 · Lesson 4 · Chapters 7–8</p>
+      <p class="source">Source: Lesson4.pdf.</p>
       <div class="sheet-body"><div class="cols">
         <section class="block" id="l4-reg" data-page="7">
           <h2>1. What a Regression Estimates</h2>
@@ -686,8 +762,10 @@
     </article>
 
     <article class="sheet" id="sheet-5" data-lesson="5">
-      <div class="mast"><span>DOTE 5110 · Lesson 5 · Ch. 9–10</span><span>93 slides</span></div>
-      <h1>Multiple Regression &amp; Summary Cheat Sheet</h1>
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 5</span></div>
+      <h1>Multiple Regression</h1>
+      <p class="dek">DOTE 5110 · Lesson 5 · Chapters 9–10</p>
+      <p class="source">Source: Lesson5.pdf.</p>
       <div class="sheet-body"><div class="cols">
         <section class="block" id="l5-se" data-page="8">
           <h2>1. Uncertainty about a Coefficient</h2>
@@ -731,8 +809,10 @@
     </article>
 
     <article class="sheet" id="sheet-6" data-lesson="6">
-      <div class="mast"><span>DOTE 5110 · Lesson 6 · Ch. 13–14</span><span>138 slides</span></div>
-      <h1>Prediction and LASSO &amp; Summary Cheat Sheet</h1>
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 6</span></div>
+      <h1>Prediction and LASSO</h1>
+      <p class="dek">DOTE 5110 · Lesson 6 · Chapters 13–14</p>
+      <p class="source">Source: Lesson6.pdf.</p>
       <div class="sheet-body"><div class="cols">
         <section class="block" id="l6-task" data-page="7">
           <h2>1. Define the Prediction First</h2>
@@ -774,8 +854,10 @@
     </article>
 
     <article class="sheet" id="sheet-7" data-lesson="7">
-      <div class="mast"><span>DOTE 5110 · Lesson 7 · Ch. 19–20</span><span>63 slides</span></div>
-      <h1>Causal Analysis &amp; Summary Cheat Sheet</h1>
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 7</span></div>
+      <h1>Causal Analysis</h1>
+      <p class="dek">DOTE 5110 · Lesson 7 · Chapters 19–20</p>
+      <p class="source">Source: Lesson7.pdf.</p>
       <div class="sheet-body"><div class="cols">
         <section class="block" id="l7-why" data-page="7">
           <h2>1. A Forecast Is Not a What-if</h2>
@@ -815,8 +897,10 @@
     </article>
 
     <article class="sheet" id="sheet-8" data-lesson="8">
-      <div class="mast"><span>DOTE 5110 · Lesson 8 · Ch. 19</span><span>137 slides</span></div>
-      <h1>DAGs and Identification &amp; Summary Cheat Sheet</h1>
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 8</span></div>
+      <h1>DAGs and Identification</h1>
+      <p class="dek">DOTE 5110 · Lesson 8 · Chapter 19</p>
+      <p class="source">Source: Lesson8.pdf.</p>
       <div class="sheet-body"><div class="cols">
         <section class="block" id="l8-cond" data-page="7">
           <h2>1. Conditioning without an Experiment</h2>
@@ -949,8 +1033,8 @@ function showTab(tab) {
   if (concepts) {
     loc.textContent = "Concept index";
     hint.textContent = slidesOn()
-      ? "Concept index is one A4 page at 12 pt. Click a concept to open the original slides on the left and the matching summary on the right."
-      : "Concept index is one A4 page at 12 pt. Click a concept to open that lesson summary.";
+      ? "Click a lesson or a concept. The summary opens on the right, and the matching slide opens on the left."
+      : "Click a lesson or a concept to open that summary.";
   } else {
     state.lesson = Number(tab);
     const block = state.block && document.getElementById(state.block);
@@ -1003,7 +1087,7 @@ document.getElementById("tabs").addEventListener("click", (event) => {
 });
 
 document.body.addEventListener("click", (event) => {
-  const concept = event.target.closest("button.concept");
+  const concept = event.target.closest("button.concept, button.jump");
   if (concept) {
     openAt(Number(concept.dataset.lesson), Number(concept.dataset.page), concept.dataset.block, true);
     return;
