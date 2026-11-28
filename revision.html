@@ -195,6 +195,28 @@
   }
   button.concept:hover, button.jump:hover { background: var(--mark); }
   table.map button.jump { font-weight: 650; color: var(--navy); }
+  button.qchip {
+    border: 1px solid var(--teal);
+    background: #fff;
+    color: var(--teal);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 1px 6px;
+    margin-right: 6px;
+    cursor: pointer;
+  }
+  button.chapter {
+    font: inherit;
+    font-weight: 700;
+    color: var(--navy);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   .lesson-block { margin: 0 0 8px; break-inside: avoid; }
   .eq { font-variant-numeric: tabular-nums; }
   table.map {
@@ -953,11 +975,50 @@
     <article class="sheet" id="sheet-paper" data-lesson="paper">
       <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Past paper</span></div>
       <h1>Sample question 2025</h1>
-      <p class="dek">DOTE 5110 · Past paper</p>
-      <p class="source">Source: Sample Question-2025.pdf. 20 pages.</p>
+      <p class="dek">DOTE 5110 · Past paper, with the chapter that answers each part</p>
+      <p class="source">Source: Sample Question-2025.pdf. The paper is on the left. A chapter link opens that lesson summary.</p>
       <div class="sheet-body">
-        <p>The paper is on the left. Use the lesson tabs for the matching summary, and use the page buttons to move through the paper.</p>
-        <p>Name the outcome, its scale, and the unit of observation before you compute anything. Then give the estimate with its units, the uncertainty or the validation check, and the main limitation.</p>
+        <h2>Part A · multiple choice</h2>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="2">Q1</button><b>B. Median.</b> <button type="button" class="chapter" data-lesson="2" data-page="39" data-block="l2-stats">Lesson 2 · Chapters 3–4</button>. An extreme value pulls the mean. It does not pull the median. The standard deviation is not a centre.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="2">Q2</button><b>C. Mean.</b> <button type="button" class="chapter" data-lesson="2" data-page="39" data-block="l2-stats">Lesson 2 · Chapters 3–4</button>. Range, variance, and the standard deviation measure spread. The mean measures the centre.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="2">Q3</button><b>B.</b> A confidence interval is a range for the unknown parameter. <button type="button" class="chapter" data-lesson="3" data-page="21" data-block="l3-ci">Lesson 3 · Chapters 5–6</button>. A point estimate is one number. A test is a separate step.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="2">Q4</button><b>B.</b> The significance level is the largest Type I error rate you tolerate. <button type="button" class="chapter" data-lesson="3" data-page="58" data-block="l3-hyp">Lesson 3 · Chapters 5–6</button>. Type II error is a different probability.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="3">Q5</button><b>B. Slope.</b> In y = a + bx, a is the intercept and b is the change in fitted y for one more unit of x. <button type="button" class="chapter" data-lesson="4" data-page="44" data-block="l4-ols">Lesson 4 · Chapters 7–8</button>.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="3">Q6</button><b>B.</b> R² is the share of the variation in y that the fitted x accounts for. <button type="button" class="chapter" data-lesson="4" data-page="57" data-block="l4-fit">Lesson 4 · Chapters 7–8</button>.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="3">Q7</button><b>B.</b> A quadratic term lets the slope change with x, so the fit can bend. <button type="button" class="chapter" data-lesson="4" data-page="117" data-block="l4-curve">Lesson 4 · Chapter 8</button>. LOWESS is the smooth curve that does not use one quadratic equation.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="3">Q8</button><b>D. All of them.</b> MSE, RMSE, and R² are all fit summaries. <button type="button" class="chapter" data-lesson="4" data-page="55" data-block="l4-fit">Lesson 4 · Chapters 7–8</button>.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="4">Q9</button><b>A.</b> A coefficient interval estimates where the parameter lies. A prediction interval is the tool for a new y. <button type="button" class="chapter" data-lesson="5" data-page="8" data-block="l5-se">Lesson 5 · Chapters 9–10</button>.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="4">Q10</button><b>A.</b> A scatter plot shows how two variables move together. <button type="button" class="chapter" data-lesson="4" data-page="7" data-block="l4-reg">Lesson 4 · Chapter 7</button>, after the association plots in <button type="button" class="chapter" data-lesson="2" data-page="94" data-block="l2-assoc">Lesson 2 · Chapter 4</button>.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="4">Q11</button><b>A. Least Absolute Shrinkage and Selection Operator.</b> <button type="button" class="chapter" data-lesson="6" data-page="68" data-block="l6-lasso">Lesson 6 · Chapter 14</button>.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="4">Q12</button><b>B.</b> LASSO can set some slopes to exactly zero, so it selects variables. It still needs a penalty, and it is not immune to overfitting. <button type="button" class="chapter" data-lesson="6" data-page="68" data-block="l6-lasso">Lesson 6 · Chapter 14</button>.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="5">Q13</button><b>B.</b> External validity is whether the finding applies to other populations. <button type="button" class="chapter" data-lesson="5" data-page="48" data-block="l5-pi">Lesson 5 · Chapters 9–10</button>. The same idea is introduced in <button type="button" class="chapter" data-lesson="3" data-page="7" data-block="l3-infer">Lesson 3 · Chapter 5</button>.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="5">Q14</button><b>A.</b> P-hacking is selecting, among many tries, the result that supports the conclusion. <button type="button" class="chapter" data-lesson="3" data-page="84" data-block="l3-two">Lesson 3 · Chapter 6</button>.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="5">Q15</button><b>B.</b> Correlation describes association. It does not establish a cause. <button type="button" class="chapter" data-lesson="2" data-page="159" data-block="l2-corr">Lesson 2 · Chapters 3–4</button>.</p>
+
+        <h2>Part B · Question 1 · regression</h2>
+        <p><button type="button" class="chapter" data-lesson="5" data-page="50" data-block="l5-multi">Lesson 5 · Chapters 9–10</button> for the multiple regression, the interaction, and the tests. <button type="button" class="chapter" data-lesson="4" data-page="117" data-block="l4-curve">Lesson 4 · Chapter 8</button> for the square. <button type="button" class="chapter" data-lesson="6" data-page="34" data-block="l6-select">Lesson 6 · Chapter 13</button> for AIC and BIC. n = 13.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="8">1a</button><b>The fitted equations.</b> Model 1: Ŷ = −4.041 + 3.229 X1 − 0.1188 X2. Model 2: Ŷ = −8.291 + 3.589 X1 + 0.9267 X2 − 0.1141 X1 X2. Model 3: Ŷ = 1.281 + 0.7712 X1 − 0.1282 X2 + 0.0409 X1 X2 + 0.1860 X1².</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="9">1b</button><b>Model 3 fits this sample best.</b> R² rises 0.978, 0.989, 0.998. Adjusted R² rises 0.973, 0.985, 0.997. AIC falls 59.17, 52.03, 29.44. BIC falls 60.86, 54.29, 32.27. Higher R² is better. Lower AIC and BIC are better. All four agree.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="9">1c</button><b>At 5%.</b> Model 1: only X1 (p ≈ 0). The intercept (p = 0.126) and X2 (p = 0.679) are not. Model 2: intercept, X1, X2, and the interaction are all below 0.05 (p = 0.005, 0.000, 0.047, 0.014). Model 3: only X1² (p ≈ 0.0002). The other four p-values are about 0.47, 0.11, 0.59, and 0.18.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="10">1d</button><b>Interaction.</b> Model 2: −0.1141. One more unit of X2 changes the X1 slope by −0.1141, so the X1 slope is 3.589 − 0.1141 X2. Model 3: +0.0409, so the X1 slope is 0.7712 + 2(0.1860) X1 + 0.0409 X2. In Model 3 that interaction is not significant at 5%.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="10">1e</button><b>Slopes against zero.</b> Model 2, df = 9: X1 t = 15.73, X2 t = 2.304, interaction t = −3.029. All three p-values are below 0.05. Model 3, df = 8: only X1² has |t| = 6.710 and p ≈ 0.0002. X1, X2, and the interaction do not differ from zero at 5%.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="11">1f</button><b>Choose Model 3 on these results.</b> R², adjusted R², AIC, and BIC all prefer it, and the square term is the slope the test supports. These are in-sample scores. A choice for new cases would also need a holdout, which this output does not have.</p>
+
+        <h2>Part B · Question 2 · LASSO</h2>
+        <p><button type="button" class="chapter" data-lesson="6" data-page="68" data-block="l6-lasso">Lesson 6 · Chapter 14</button>. The slopes are for standardized X. The intercept is the mean of y, 17.5.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="14">2a</button><b>Models.</b> OLS: ŷ = 17.5 + 10.87 z1 − 4.418 z2 − 0.1727 z3. LASSO α = 0.1: ŷ = 17.5 + 10.54 z1 − 4.261 z2. α = 1: ŷ = 17.5 + 7.729 z1 − 1.455 z2. α = 10: ŷ = 17.5. z is X after subtracting the training mean and dividing by the training standard deviation.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="15">2b</button><b>OLS prediction at (2, 3, 4) is 8.850.</b> The standardized inputs are about −1.110, −0.783, and 0.267.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="15">2c</button><b>LASSO α = 0.1 prediction at the same point is 9.141.</b> X3 has already been set to zero, so the third standardized input drops out.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="16">2d</button><b>A larger α shrinks slopes toward zero.</b> X3 is −0.173 under OLS and exactly 0 from α = 0.1 onward. At α = 10 every slope is 0 and only the intercept remains.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="16">2e</button><b>Standardize so the units do not decide the penalty.</b> The penalty adds the absolute slopes. A variable with a large unit gets a small slope and is penalized less. Fit the mean and standard deviation on the training rows, then use that same scaling for a new case.</p>
+
+        <h2>Part B · Question 3 · A/B test</h2>
+        <p><button type="button" class="chapter" data-lesson="7" data-page="42" data-block="l7-ab">Lesson 7 · Chapters 19–20</button>. type_a = 1 is “Number 1 in Central Europe” (Group A). The slope is Group A minus Group B. Random assignment is why that gap is an average treatment effect.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="19">3a</button><b>Click-through effect: 0.000195.</b> Group A is 3,323 / 1,000,000 = 0.003323. Group B is 3,128 / 1,000,000 = 0.003128. The printed coefficient rounds this to 0.0002.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="19">3b</button><b>Yes, at 5%.</b> H0: the click effect is 0. H1: it is not 0. z = 2.432 and p = 0.015. Reject H0.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="19">3c</button><b>Conversion effect: 0.000011.</b> Group A is 32 / 1,000,000 = 0.000032. Group B is 21 / 1,000,000 = 0.000021. The printed coefficient rounds this to 0.000011.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="20">3d</button><b>No, not at 5%.</b> H0: the conversion effect is 0. H1: it is not 0. z = 1.511 and p = 0.131. Do not reject H0.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="20">3e</button><b>Group A gets the sign-ups at a lower cost.</b> Click-through is 0.3323% against 0.3128%. Actions per click are 32/3,323 ≈ 0.00963 against 21/3,128 ≈ 0.00671. Each group spends 1,000,000 × $0.001 = $1,000, so cost per action is $1,000/32 = $31.25 against $1,000/21 ≈ $47.62. A detectable click gap is not, by itself, a detectable conversion gap, but the cost per sign-up favours A.</p>
       </div>
       <div class="foot"><div class="foot-row"><span>Sample question 2025</span><span>20 pages</span></div><div class="guide">Which lesson summary answers this page?</div></div>
     </article>
@@ -1143,7 +1204,7 @@ document.getElementById("tabs").addEventListener("click", (event) => {
 });
 
 document.body.addEventListener("click", (event) => {
-  const concept = event.target.closest("button.concept, button.jump");
+  const concept = event.target.closest("button.concept, button.jump, button.qchip, button.chapter");
   if (concept) {
     if (concept.dataset.lesson === "paper") {
       openAt("paper", Number(concept.dataset.page) || 1, null, true);
