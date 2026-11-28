@@ -264,6 +264,7 @@
     <button type="button" data-tab="6">L6 Prediction</button>
     <button type="button" data-tab="7">L7 Causality</button>
     <button type="button" data-tab="8">L8 DAGs</button>
+    <button type="button" data-tab="paper">Past paper</button>
   </nav>
   <button type="button" class="pager" id="prev" disabled>Prev</button>
   <button type="button" class="pager" id="next" disabled>Next</button>
@@ -294,7 +295,7 @@
           <tr><td><button type="button" class="jump" data-lesson="8" data-page="7" data-block="l8-cond">Lesson 8</button></td><td>19</td><td>Which variables should be held fixed so an observational comparison is a cause, not a distortion?</td></tr>
         </tbody>
       </table>
-      <p class="template"><b>Exam answer template:</b> Name the outcome, its scale and the unit of observation. Give the estimate with its units and comparison group or controls. State the relevant uncertainty or validation metric. End with the main limitation, especially if causality or generalization is at issue.</p>
+      <p class="template"><b>Exam answer template:</b> Name the outcome, its scale and the unit of observation. Give the estimate with its units and comparison group or controls. State the relevant uncertainty or validation metric. End with the main limitation, especially if causality or generalization is at issue. <button type="button" class="jump" data-lesson="paper" data-page="1">Open the 2025 sample paper.</button></p>
       <div class="cols">
         <section class="lesson-block">
           <h2>1. Origins of Data and Preparation</h2>
@@ -948,6 +949,18 @@
       </div></div>
       <div class="foot"><div class="foot-row"><span>DAGs and Identification Summary</span><span>Page 1 of 1</span></div><div class="guide">Which variables should be held fixed so an observational comparison is a cause, not a distortion?</div></div>
     </article>
+
+    <article class="sheet" id="sheet-paper" data-lesson="paper">
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Past paper</span></div>
+      <h1>Sample question 2025</h1>
+      <p class="dek">DOTE 5110 · Past paper</p>
+      <p class="source">Source: Sample Question-2025.pdf. 20 pages.</p>
+      <div class="sheet-body">
+        <p>The paper is on the left. Use the lesson tabs for the matching summary, and use the page buttons to move through the paper.</p>
+        <p>Name the outcome, its scale, and the unit of observation before you compute anything. Then give the estimate with its units, the uncertainty or the validation check, and the main limitation.</p>
+      </div>
+      <div class="foot"><div class="foot-row"><span>Sample question 2025</span><span>20 pages</span></div><div class="guide">Which lesson summary answers this page?</div></div>
+    </article>
   </div>
 </div>
 
@@ -960,9 +973,10 @@ const PDFS = {
   5: "../Lesson5.pdf",
   6: "../Lesson6.pdf",
   7: "../Lesson7.pdf",
-  8: "../Lesson8.pdf"
+  8: "../Lesson8.pdf",
+  paper: "../Sample Question-2025.pdf"
 };
-const NPAGES = {1:104, 2:172, 3:84, 4:137, 5:93, 6:138, 7:63, 8:137};
+const NPAGES = {1:104, 2:172, 3:84, 4:137, 5:93, 6:138, 7:63, 8:137, paper:20};
 const state = { tab: "concepts", lesson: 1, page: 1, block: null };
 const deck = document.getElementById("deck");
 const loc = document.getElementById("loc");
@@ -1008,7 +1022,8 @@ async function resolveSlide(lesson) {
   }
   for (const path of slideCandidates(lesson)) {
     try {
-      if ((await fetch(path, { method: "HEAD" })).ok) {
+      const headUrl = path.replace(/[^/]+$/, encodeURIComponent);
+      if ((await fetch(headUrl, { method: "HEAD" })).ok) {
         slideReady[lesson] = path;
         return path;
       }
@@ -1024,16 +1039,17 @@ function setPdf(lesson, page) {
   resolveSlide(lesson).then((path) => {
     if (deck.dataset.token !== token) return;
     const missing = document.getElementById("pdf-missing");
+    const paneName = lesson === "paper" ? "Past paper" : "Class slides · Lesson " + lesson;
     if (!path) {
       deck.hidden = true;
       missing.hidden = false;
-      document.getElementById("pane-label").textContent = "Class slides · Lesson " + lesson;
+      document.getElementById("pane-label").textContent = paneName;
       return;
     }
     missing.hidden = true;
     deck.hidden = false;
     const file = path.replace(/[^/]+$/, encodeURIComponent);
-    document.getElementById("pane-label").textContent = "Class slides · Lesson " + lesson + " · p." + page;
+    document.getElementById("pane-label").textContent = paneName + " · p." + page;
     deck.src = "about:blank";
     setTimeout(() => {
       if (deck.dataset.token === token) deck.src = file + "#page=" + page + "&view=FitH";
@@ -1109,9 +1125,11 @@ function openAt(lesson, page, blockId, switchTab) {
   }
   highlight(blockId);
   const block = blockId ? document.getElementById(blockId) : null;
-  const title = block ? block.querySelector("h2").textContent : "Slides";
-  loc.textContent = "L" + lesson + " · p." + page + " / " + NPAGES[lesson];
-  hint.textContent = "Class slides on the left, Lesson " + lesson + " summary on the right. Showing p." + page + " · " + title + ".";
+  const title = block ? block.querySelector("h2").textContent : (lesson === "paper" ? "Sample question 2025" : "Slides");
+  loc.textContent = (lesson === "paper" ? "Past paper" : "L" + lesson) + " · p." + page + " / " + NPAGES[lesson];
+  hint.textContent = lesson === "paper"
+    ? "Sample question 2025 on the left. Showing p." + page + " of " + NPAGES.paper + "."
+    : "Class slides on the left, Lesson " + lesson + " summary on the right. Showing p." + page + " · " + title + ".";
   setPdf(lesson, page);
   requestAnimationFrame(fitVisible);
 }
@@ -1120,12 +1138,17 @@ document.getElementById("tabs").addEventListener("click", (event) => {
   const btn = event.target.closest("button");
   if (!btn) return;
   if (btn.dataset.tab === "concepts") showTab("concepts");
+  else if (btn.dataset.tab === "paper") openAt("paper", state.lesson === "paper" ? state.page : 1, null, true);
   else openAt(Number(btn.dataset.tab), state.lesson === Number(btn.dataset.tab) ? state.page : 1, null, true);
 });
 
 document.body.addEventListener("click", (event) => {
   const concept = event.target.closest("button.concept, button.jump");
   if (concept) {
+    if (concept.dataset.lesson === "paper") {
+      openAt("paper", Number(concept.dataset.page) || 1, null, true);
+      return;
+    }
     openAt(Number(concept.dataset.lesson), Number(concept.dataset.page), concept.dataset.block, true);
     return;
   }

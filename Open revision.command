@@ -2,7 +2,7 @@
 cd "$(dirname "$0")"
 SRC5110="$HOME/Library/Mobile Documents/com~apple~CloudDocs/University/CUHK ITM MSc/20261_Statistical Analysis (DOTE51101I)"
 mkdir -p slides
-for f in Lesson1.pdf "Lesson2(1).pdf" Lesson3.pdf Lesson4.pdf Lesson5.pdf Lesson6.pdf Lesson7.pdf Lesson8.pdf; do
+for f in Lesson1.pdf "Lesson2(1).pdf" Lesson3.pdf Lesson4.pdf Lesson5.pdf Lesson6.pdf Lesson7.pdf Lesson8.pdf "Sample Question-2025.pdf"; do
   if [ -f "$SRC5110/$f" ]; then
     ln -sfn "$SRC5110/$f" "slides/$f"
   fi
