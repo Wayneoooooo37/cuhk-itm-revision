@@ -80,14 +80,6 @@
     min-height: 0;
   }
   #view-concepts[hidden], #view-lesson[hidden] { display: none !important; }
-  body.notes-only #pdf-pane,
-  body.notes-only #prev,
-  body.notes-only #next,
-  body.notes-only .loc { display: none; }
-  body.notes-only #view-lesson {
-    grid-template-columns: minmax(0, 920px);
-    justify-content: center;
-  }
   .brand a { color: inherit; text-decoration: none; }
   .brand a:hover { text-decoration: underline; }
   #pdf-pane {
@@ -97,7 +89,22 @@
     flex-direction: column;
     border-right: 1px solid #d7e0e4;
   }
+  .pane-label {
+    padding: 8px 12px;
+    background: #fff;
+    border-bottom: 1px solid #d7e0e4;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+  }
   #deck { flex: 1; width: 100%; border: 0; background: #e4ebed; }
+  #pdf-missing {
+    margin: 16px;
+    color: #3d4c55;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  #pdf-missing[hidden] { display: none; }
   #stage-lesson {
     min-width: 0;
     overflow: auto;
@@ -223,7 +230,7 @@
   @media (max-width: 720px) {
     .sheet { padding: 18px 16px 16px; }
     h1 { font-size: 26px; }
-    #view-lesson { grid-template-columns: minmax(0, 1fr); }
+    #view-lesson { grid-template-columns: minmax(0, 1fr); grid-template-rows: 42vh minmax(0, 1fr); }
   }
   @media print {
     @page { size: A4 portrait; margin: 14mm 16mm; }
@@ -540,7 +547,9 @@
 
 <div id="view-lesson" hidden>
   <div id="pdf-pane">
-    <iframe id="deck" title="Original lesson slides"></iframe>
+    <div class="pane-label" id="pane-label">Class slides</div>
+    <iframe id="deck" title="Class slides"></iframe>
+    <p id="pdf-missing" hidden>This public page does not include the lecture file. The slide opens on the left when the note is served from the course folder.</p>
   </div>
   <div id="stage-lesson">
     <article class="sheet" id="sheet-1" data-lesson="1">
@@ -984,20 +993,52 @@ function fitVisible() {
   }
 }
 
-function slidesOn() {
-  return !document.body.classList.contains("notes-only");
+const slideReady = {};
+
+function slideCandidates(lesson) {
+  const name = PDFS[lesson].split("/").pop();
+  return ["slides/" + name, PDFS[lesson]];
+}
+
+async function resolveSlide(lesson) {
+  if (Object.prototype.hasOwnProperty.call(slideReady, lesson)) return slideReady[lesson];
+  if (location.protocol === "file:") {
+    slideReady[lesson] = PDFS[lesson];
+    return slideReady[lesson];
+  }
+  for (const path of slideCandidates(lesson)) {
+    try {
+      if ((await fetch(path, { method: "HEAD" })).ok) {
+        slideReady[lesson] = path;
+        return path;
+      }
+    } catch (e) {}
+  }
+  slideReady[lesson] = null;
+  return null;
 }
 
 function setPdf(lesson, page) {
-  if (!slidesOn()) return;
-  const file = PDFS[lesson].replace(/[^/]+$/, encodeURIComponent);
-  const url = file + "#page=" + page + "&view=FitH";
   const token = lesson + ":" + page + ":" + Date.now();
   deck.dataset.token = token;
-  deck.src = "about:blank";
-  setTimeout(() => {
-    if (deck.dataset.token === token) deck.src = url;
-  }, 40);
+  resolveSlide(lesson).then((path) => {
+    if (deck.dataset.token !== token) return;
+    const missing = document.getElementById("pdf-missing");
+    if (!path) {
+      deck.hidden = true;
+      missing.hidden = false;
+      document.getElementById("pane-label").textContent = "Class slides · Lesson " + lesson;
+      return;
+    }
+    missing.hidden = true;
+    deck.hidden = false;
+    const file = path.replace(/[^/]+$/, encodeURIComponent);
+    document.getElementById("pane-label").textContent = "Class slides · Lesson " + lesson + " · p." + page;
+    deck.src = "about:blank";
+    setTimeout(() => {
+      if (deck.dataset.token === token) deck.src = file + "#page=" + page + "&view=FitH";
+    }, 40);
+  });
 }
 
 function highlight(blockId) {
@@ -1032,9 +1073,7 @@ function showTab(tab) {
   document.getElementById("next").disabled = concepts;
   if (concepts) {
     loc.textContent = "Concept index";
-    hint.textContent = slidesOn()
-      ? "Click a lesson or a concept. The summary opens on the right, and the matching slide opens on the left."
-      : "Click a lesson or a concept to open that summary.";
+    hint.textContent = "Click a lesson or a concept. Class slides open on the left, and the summary opens on the right.";
   } else {
     state.lesson = Number(tab);
     const block = state.block && document.getElementById(state.block);
@@ -1072,9 +1111,7 @@ function openAt(lesson, page, blockId, switchTab) {
   const block = blockId ? document.getElementById(blockId) : null;
   const title = block ? block.querySelector("h2").textContent : "Slides";
   loc.textContent = "L" + lesson + " · p." + page + " / " + NPAGES[lesson];
-  hint.textContent = slidesOn()
-    ? "Original slides on the left, Lesson " + lesson + " summary on the right. Showing p." + page + " · " + title + "."
-    : "Lesson " + lesson + " summary · " + title + ".";
+  hint.textContent = "Class slides on the left, Lesson " + lesson + " summary on the right. Showing p." + page + " · " + title + ".";
   setPdf(lesson, page);
   requestAnimationFrame(fitVisible);
 }
@@ -1120,17 +1157,8 @@ document.getElementById("print").addEventListener("click", () => {
 });
 
 window.addEventListener("resize", fitVisible);
-window.addEventListener("load", async () => {
+window.addEventListener("load", () => {
   markLabels();
-  if (location.protocol !== "file:") {
-    let ok = false;
-    try {
-      ok = (await fetch("../Lesson1.pdf", { method: "HEAD" })).ok;
-    } catch (e) {
-      ok = false;
-    }
-    if (!ok) document.body.classList.add("notes-only");
-  }
   showTab("concepts");
   fitVisible();
   if (location.protocol === "file:") {
