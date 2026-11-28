@@ -80,6 +80,16 @@
     min-height: 0;
   }
   #view-concepts[hidden], #view-lesson[hidden] { display: none !important; }
+  body.notes-only #pdf-pane,
+  body.notes-only #prev,
+  body.notes-only #next,
+  body.notes-only .loc { display: none; }
+  body.notes-only #view-lesson {
+    grid-template-columns: minmax(0, 210mm);
+    justify-content: center;
+  }
+  .brand a { color: inherit; text-decoration: none; }
+  .brand a:hover { text-decoration: underline; }
   #pdf-pane {
     min-width: 0;
     background: #e6e6e6;
@@ -186,7 +196,7 @@
 </head>
 <body>
 <header class="bar">
-  <div class="brand">DOTE 5110<small>Statistical Analysis · Chiu Yu Ko</small></div>
+  <div class="brand"><a href="index.html">DOTE 5110</a><small>Statistical Analysis · Chiu Yu Ko</small></div>
   <nav class="tabs" id="tabs">
     <button type="button" data-tab="concepts" class="on">Concepts</button>
     <button type="button" data-tab="1">L1 Data</button>
@@ -890,7 +900,12 @@ function fitVisible() {
   }
 }
 
+function slidesOn() {
+  return !document.body.classList.contains("notes-only");
+}
+
 function setPdf(lesson, page) {
+  if (!slidesOn()) return;
   const file = PDFS[lesson].replace(/[^/]+$/, encodeURIComponent);
   const url = file + "#page=" + page + "&view=FitH";
   const token = lesson + ":" + page + ":" + Date.now();
@@ -933,7 +948,9 @@ function showTab(tab) {
   document.getElementById("next").disabled = concepts;
   if (concepts) {
     loc.textContent = "Concept index";
-    hint.textContent = "Concept index is one A4 page at 12 pt. Click a concept to open the original slides on the left and the matching summary on the right.";
+    hint.textContent = slidesOn()
+      ? "Concept index is one A4 page at 12 pt. Click a concept to open the original slides on the left and the matching summary on the right."
+      : "Concept index is one A4 page at 12 pt. Click a concept to open that lesson summary.";
   } else {
     state.lesson = Number(tab);
     const block = state.block && document.getElementById(state.block);
@@ -971,7 +988,9 @@ function openAt(lesson, page, blockId, switchTab) {
   const block = blockId ? document.getElementById(blockId) : null;
   const title = block ? block.querySelector("h2").textContent : "Slides";
   loc.textContent = "L" + lesson + " · p." + page + " / " + NPAGES[lesson];
-  hint.textContent = "Original slides on the left, Lesson " + lesson + " summary on the right. Showing p." + page + " · " + title + ".";
+  hint.textContent = slidesOn()
+    ? "Original slides on the left, Lesson " + lesson + " summary on the right. Showing p." + page + " · " + title + "."
+    : "Lesson " + lesson + " summary · " + title + ".";
   setPdf(lesson, page);
   requestAnimationFrame(fitVisible);
 }
@@ -1017,8 +1036,17 @@ document.getElementById("print").addEventListener("click", () => {
 });
 
 window.addEventListener("resize", fitVisible);
-window.addEventListener("load", () => {
+window.addEventListener("load", async () => {
   markLabels();
+  if (location.protocol !== "file:") {
+    let ok = false;
+    try {
+      ok = (await fetch("../Lesson1.pdf", { method: "HEAD" })).ok;
+    } catch (e) {
+      ok = false;
+    }
+    if (!ok) document.body.classList.add("notes-only");
+  }
   showTab("concepts");
   fitVisible();
   if (location.protocol === "file:") {
