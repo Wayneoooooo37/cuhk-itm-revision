@@ -1022,11 +1022,12 @@
         </section>
         <section class="block" id="l5-fit" data-page="81">
           <h2>6. Fit, the Diagonal Plot, Bargains</h2>
+          <p>With one x, there is a single straight line between x and y, so R<sup>2</sup> = r<sup>2</sup> exactly. That equality is the simple-regression case.</p>
           <p class="formula">R<sup>2</sup> = SSR / SST = 1 − SSE / SST
-            <span class="where">R² never falls when you add a regressor. It can rise because the extra variable soaks up noise.</span>
+            <span class="where">In a multiple regression several x’s explain y together, and those x’s overlap. R<sup>2</sup> is computed from the fitted ŷ<sub>i</sub> of the whole regression. In matrix form it is the square of the correlation between ŷ and y. R<sup>2</sup> never falls when you add a regressor. It can rise because the extra variable soaks up noise.</span>
           </p>
-          <p class="formula">R<sup>2</sup><sub>adj</sub> = 1 − [ SSE / (n − k − 1) ] / [ SST / (n − 1) ]
-            <span class="where">k is the number of regressors, not counting the intercept. Adjusted R² charges for the extra coefficients and can fall.</span>
+          <p class="formula">R<sup>2</sup><sub>adj</sub> = 1 − [ SSE / (n − p − 1) ] / [ SST / (n − 1) ]
+            <span class="where">p is the number of explanatory variables, not counting the intercept. The denominator n − p − 1 is the degrees-of-freedom penalty for how many x’s were added. For p ≥ 1, adjusted R<sup>2</sup> is always less than or equal to ordinary R<sup>2</sup>. It can fall when a variable is added, and it can be negative when the fit is worse than predicting every row by ȳ.</span>
           </p>
           <p class="formula">e<sub>i</sub> = y<sub>i</sub> − ŷ<sub>i</sub>
             <span class="where">Below the diagonal, ŷ &lt; y, so e &gt; 0 and the model underpredicts. Above the line, the model overpredicts.</span>
