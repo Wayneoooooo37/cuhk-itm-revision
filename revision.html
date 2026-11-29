@@ -1082,8 +1082,13 @@
           <p><b>Fit or loss:</b> R², log loss, deviance, or MSE. Deviance = −2 ln L. Lower loss is better.</p>
           <p><b>Direct method:</b> an explicit penalty for complexity, scored on the full sample. Adjusted R², AIC, and BIC are the three penalties used here.</p>
           <p class="formula">L(θ | D) = Pr(D | θ)
-            <span class="where">The likelihood is how probable the observed data are under the parameters θ. Maximizing it finds the best-fitting parameters. With normal errors, maximum likelihood and OLS give the same coefficients. For a binary outcome they do not.</span>
+            <span class="where">θ is the parameter: regression slopes β<sub>0</sub> and β<sub>1</sub>, or a normal mean μ and variance σ<sup>2</sup>. D is the data already in hand, treated as fixed. Pr(D | θ) is the probability, or the density, of seeing this D if the parameter really is θ.</span>
           </p>
+          <p><b>Likelihood:</b> D stays fixed and L is read as a function of θ. A different θ returns a different degree of plausibility for the same data.</p>
+          <p class="formula">θ̂<sub>MLE</sub> = arg max<sub>θ</sub> L(θ | D)
+            <span class="where">Maximizing the likelihood tries each θ and keeps the one that makes the observed data most plausible. With normal errors, that estimate matches OLS. For a binary outcome it does not.</span>
+          </p>
+          <p><b>Coin:</b> 10 flips give 9 heads and 1 tail. That sample is D. If the coin is fair, θ = 0.5, nine heads is a rare sample. If θ = 0.9, nine heads is a plausible sample. MLE picks the θ that makes L(θ | D) largest, and that estimate is the one most in line with these 10 flips.</p>
           <p class="formula">AIC = −2 ln L + 2(p + 1)
             <span class="where">ln L rewards fit. p is the number of parameters, and the second term charges for complexity. Lower AIC is better.</span>
           </p>
