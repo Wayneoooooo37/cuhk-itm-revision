@@ -219,6 +219,28 @@
   }
   .lesson-block { margin: 0 0 8px; break-inside: avoid; }
   .eq { font-variant-numeric: tabular-nums; }
+  .formula {
+    display: block;
+    margin: 8px 0 12px;
+    padding: 10px 14px;
+    background: #f4f7f8;
+    border-left: 3px solid var(--teal);
+    color: var(--navy);
+    font-family: "Cambria Math", Cambria, "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.45;
+    text-align: center;
+  }
+  .formula .where {
+    display: block;
+    margin-top: 6px;
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--muted);
+    text-align: left;
+  }
+  #stage-lesson .sheet.active { margin-bottom: 18px; }
   table.map {
     width: 100%;
     border-collapse: collapse;
@@ -267,7 +289,8 @@
     }
     #stage-lesson { display: block; padding: 0; overflow: visible; background: white; }
     .sheet { display: none !important; width: auto !important; height: auto !important; padding: 0 !important; border: 0; }
-    .sheet.print-me { display: block !important; }
+    .sheet.print-me { display: block !important; break-after: page; }
+    .formula { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .block.on, .block:hover { background: transparent !important; }
     h1, h2, .dek, table.map th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
@@ -420,13 +443,16 @@
             <button class="concept" data-lesson="3" data-page="45" data-block="l3-prop">Unbiasedness</button> ·
             <button class="concept" data-lesson="3" data-page="45" data-block="l3-prop">Root-n convergence</button> ·
             <button class="concept" data-lesson="3" data-page="52" data-block="l3-hyp">Null hypothesis</button> ·
-            <button class="concept" data-lesson="3" data-page="54" data-block="l3-hyp">Alternative hypothesis</button> ·
-            <button class="concept" data-lesson="3" data-page="56" data-block="l3-hyp">Type I error</button> ·
-            <button class="concept" data-lesson="3" data-page="56" data-block="l3-hyp">Type II error</button> ·
-            <button class="concept" data-lesson="3" data-page="58" data-block="l3-hyp">Significance level</button> ·
-            <button class="concept" data-lesson="3" data-page="67" data-block="l3-hyp">Power</button> ·
-            <button class="concept" data-lesson="3" data-page="59" data-block="l3-test">Test statistic</button> ·
-            <button class="concept" data-lesson="3" data-page="60" data-block="l3-test">Critical value</button> ·
+            <button class="concept" data-lesson="3" data-page="54" data-block="l3-rule">Alternative hypothesis</button> ·
+            <button class="concept" data-lesson="3" data-page="54" data-block="l3-rule">Decision rule</button> ·
+            <button class="concept" data-lesson="3" data-page="56" data-block="l3-alpha">Type I error</button> ·
+            <button class="concept" data-lesson="3" data-page="56" data-block="l3-alpha">Type II error</button> ·
+            <button class="concept" data-lesson="3" data-page="58" data-block="l3-alpha">Significance level</button> ·
+            <button class="concept" data-lesson="3" data-page="67" data-block="l3-alpha">Power</button> ·
+            <button class="concept" data-lesson="3" data-page="59" data-block="l3-crit">Test statistic</button> ·
+            <button class="concept" data-lesson="3" data-page="60" data-block="l3-crit">Critical value</button> ·
+            <button class="concept" data-lesson="3" data-page="60" data-block="l3-crit">Rejection region</button> ·
+            <button class="concept" data-lesson="3" data-page="60" data-block="l3-crit">Critical points</button> ·
             <button class="concept" data-lesson="3" data-page="61" data-block="l3-test">P-value</button> ·
             <button class="concept" data-lesson="3" data-page="65" data-block="l3-test">One-sample t-test</button> ·
             <button class="concept" data-lesson="3" data-page="69" data-block="l3-two">Paired difference</button> ·
@@ -688,57 +714,101 @@
     </article>
 
     <article class="sheet" id="sheet-3" data-lesson="3">
-      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 3</span></div>
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 3 · page 1 of 2</span></div>
       <h1>Inference and Tests</h1>
       <p class="dek">DOTE 5110 · Lesson 3 · Chapters 5–6</p>
-      <p class="source">Source: Lesson3.pdf.</p>
-      <div class="sheet-body"><div class="cols">
+      <p class="source">Source: Lesson3.pdf. This page is the estimate. The next page is the test.</p>
+      <div class="sheet-body">
         <section class="block" id="l3-infer" data-page="7">
           <h2>1. Two Generalizations</h2>
-          <p><b>Statistical inference:</b> from this sample to the population it represents. Estimation and tests.</p>
-          <p><b>External validity:</b> whether the pattern holds for other times, places, markets, or subgroups. A narrow interval is precision, not automatic generalizability.</p>
+          <p><b>Statistical inference</b> uses this sample to say something about the population it was drawn from. There are two tools. An estimate names a value, or a range, for an unknown parameter. A test asks whether the sample is far enough from a stated default to give that default up.</p>
+          <p><b>External validity</b> is a different question: would the same pattern hold in another time, place, market, or subgroup? A narrow interval means the estimate is precise for this population. It does not, by itself, say the result travels.</p>
         </section>
         <section class="block" id="l3-ci" data-page="19">
-          <h2>2. Estimate, SE, Interval</h2>
-          <p><b>Point estimate:</b> one best guess from this sample. A different sample would usually give a different guess.</p>
-          <p><b>Sampling distribution:</b> the distribution of the statistic over repeated samples. <b>Standard error:</b> the SD of that statistic.</p>
-          <p class="eq"><b>SE of the mean:</b> s / √n. For a 0/1 variable, √[p̂(1 − p̂) / n]. Course 95% interval: estimate ± 2 SE.</p>
-          <p><b>Severe-loss illustration:</b> about 0.5% of days. Binary SE ≈ 0.14 percentage points, so the 95% interval is about 0.2% to 0.8%. The slide’s “± 2 × 0.014%” is a decimal slip.</p>
+          <h2>2. Estimate, Standard Error, Interval</h2>
+          <p>A <b>point estimate</b> is one number computed from this sample, such as x&#772; for the population mean μ. A new sample would usually produce a different number. The <b>sampling distribution</b> is the distribution of that statistic across repeated samples of the same size. The <b>standard error</b> is the standard deviation of that sampling distribution: how much the statistic jumps from sample to sample.</p>
+          <p class="formula">SE(x&#772;) = s / √n
+            <span class="where">s is the sample standard deviation. n is the sample size. A larger sample shrinks the standard error, but only with the square root of n. Four times as many rows halves the SE.</span>
+          </p>
+          <p class="formula">SE(p&#770;) = √[ p&#770; (1 − p&#770;) / n ]
+            <span class="where">Use this when the variable is 0/1 and p&#770; is the sample proportion. The same ± 2 SE interval applies.</span>
+          </p>
+          <p class="formula">95% interval = estimate ± 2 × SE
+            <span class="where">The course uses 2 as the rough normal critical value. About 95 of 100 intervals built this way would cover the true parameter. The confidence belongs to the procedure. This sample still gives you only one interval.</span>
+          </p>
+          <p>Severe-loss days are about 0.5% of days. The binary SE is about 0.14 percentage points, so the 95% interval runs from about 0.2% to 0.8%. The slide’s “± 2 × 0.014%” moves the decimal point.</p>
         </section>
         <section class="block" id="l3-resample" data-page="29">
           <h2>3. Subsample and Bootstrap</h2>
-          <p><b>Subsample:</b> draw without replacement at a smaller size, so each row appears at most once. Results depend on that size.</p>
-          <p><b>Bootstrap:</b> draw with replacement at the original size, so a row can repeat or be absent. Repeat thousands of times. The SD of those statistics estimates the SE. Set a seed.</p>
-          <p><b>± 2 SE:</b> leans on an approximately normal sampling distribution. <b>Percentile interval:</b> the 2.5th and 97.5th percentiles of the resampled statistics. It does not.</p>
+          <p>Both methods rebuild the sampling distribution from the sample you have, instead of writing a formula for the SE.</p>
+          <p>A <b>subsample</b> draws without replacement and is smaller than the original sample, so each row appears at most once. The result depends on the size you chose. The <b>bootstrap</b> draws with replacement at the original size, so a row can be repeated or left out. Repeat the statistic thousands of times. The standard deviation of those repeats estimates the SE. Set a seed so the interval can be reproduced.</p>
+          <p>The ± 2 SE interval needs the sampling distribution to be roughly normal. The <b>percentile interval</b> does not. Take the 2.5th and 97.5th percentiles of the bootstrap statistics. That pair is the 95% interval.</p>
         </section>
         <section class="block" id="l3-prop" data-page="45">
           <h2>4. Why the Mean Behaves Well</h2>
-          <p><b>Three properties:</b> unbiasedness (its average equals the population value), asymptotic normality, and root-n convergence (the SE shrinks like 1/√n).</p>
-          <p><b>Law of large numbers:</b> as n grows, the sample mean settles on the population mean. <b>Central limit theorem:</b> the sampling distribution of the mean becomes approximately normal.</p>
-          <p><b>95% interval:</b> about 95 of 100 intervals built the same way would cover the true value. Confidence is in the procedure. You still have only one interval.</p>
+          <p>Three properties justify using the sample mean. <b>Unbiasedness:</b> its average across samples equals the population mean. <b>Root-n convergence:</b> the SE shrinks like 1/√n. <b>Asymptotic normality:</b> the shape of the sampling distribution settles toward a normal curve.</p>
+          <p>The <b>law of large numbers</b> says that as n grows, x&#772; settles on μ. The <b>central limit theorem</b> says why the ± 2 SE rule works even when the raw data are not normal: it is the mean, not each observation, that becomes approximately normal.</p>
         </section>
+      </div>
+      <div class="foot"><div class="foot-row"><span>Inference and Tests</span><span>Page 1 of 2</span></div><div class="guide">How far could this estimate move in another sample from the same population?</div></div>
+    </article>
+
+    <article class="sheet" id="sheet-3b" data-lesson="3">
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 3 · page 2 of 2</span></div>
+      <h1>Hypothesis Tests</h1>
+      <p class="dek">DOTE 5110 · Lesson 3 · Chapter 6</p>
+      <p class="source">Source: Lesson3.pdf, slides 52–84. Slide 54 states the decision rule. Slide 58 sets the significance level. Slide 60 draws the rejection region.</p>
+      <div class="sheet-body">
         <section class="block" id="l3-hyp" data-page="52">
-          <h2>5. A Test Starts from a Default</h2>
-          <p><b>Hypothesis:</b> a claim about a population parameter, not about the sample. <b>H0:</b> the default, often “no difference.” <b>H1:</b> the rival. The burden is on rejecting H0.</p>
-          <p><b>Type I:</b> reject a true H0. <b>Type II:</b> fail to reject a false H0. A stricter α cuts Type I and raises Type II. A larger sample cuts Type II.</p>
-          <p><b>Power:</b> the chance of detecting a real difference. Choose α before seeing the result. 5% is the usual course choice.</p>
+          <h2>5. Start from a Default</h2>
+          <p>A hypothesis is a claim about a population parameter, such as μ or a probability p. It is not a claim about the rows you happened to draw. The sample is the evidence used to judge the claim.</p>
+          <p><b>H0</b>, the null, is the default. The usual default is “nothing changed” or “no difference.” Keep it unless the sample is strong evidence against it. <b>H1</b>, the alternative, is the rival you switch to if H0 is rejected. The burden of evidence is on rejection, as in the courtroom analogy: innocence is the default, and the sample has to play the role of the prosecution.</p>
         </section>
-        <section class="block" id="l3-test" data-page="59">
-          <h2>6. Critical Value, P-value, t-test</h2>
-          <p><b>Workflow:</b> question and population, H0 and H1, α, test statistic and SE, then decide. Reject if the statistic is beyond the critical value, or if the p-value is below α.</p>
-          <p><b>P-value:</b> the chance, if H0 is true, of a result at least this far from the null. Also the smallest α at which this sample would reject.</p>
-          <p class="eq"><b>One-sample t:</b> t = (x̄ − a) / SE, compared with a t distribution on n − 1 degrees of freedom. At 5%, the rough cutoff is about ±2.</p>
-          <p><b>Assumptions:</b> independent observations. The t model is the small-sample version of the normal, with heavier tails.</p>
+        <section class="block" id="l3-rule" data-page="54">
+          <h2>6. The Decision Rule</h2>
+          <p>Slide 54 names the two hypotheses and the rule that connects them. Write both hypotheses before you see the result. The statistical test is that decision rule: it tells you which samples are far enough from H0 to reject it. Because the sample is random, the rule can be wrong even when you follow it.</p>
+          <p>Coin example, written down before the flips. H0: p = 0.5. H1: p ≠ 0.5. In 10 flips, keep H0 for 4, 5, or 6 heads, and reject otherwise. A fair coin can still land on 2 or 7 heads. An unfair coin can still land on 5. Those two mistakes are the next section.</p>
+        </section>
+        <section class="block" id="l3-alpha" data-page="58">
+          <h2>7. Significance Level</h2>
+          <p><b>Type I error:</b> reject H0 when H0 is true. A false alarm. <b>Type II error:</b> fail to reject H0 when H0 is false. A missed signal. A stricter rule lowers Type I and raises Type II. A larger sample is what cuts Type II. <b>Power</b> is the probability of rejecting H0 when H0 is false.</p>
+          <p>Choose the significance level before you look at the statistic. The course choice is α = 0.05, Fisher’s conventional balance between the two errors. The slides also phrase the same choice as a 95% level, meaning 1 − α.</p>
+          <p class="formula">α = P(reject H0 | H0 is true) = P(Type I error)
+            <span class="where">α is the largest Type I error rate you agree to tolerate. It is not the probability that H0 is true, and it is not the p-value. At α = 0.05, a true null is rejected in about 5 of 100 repeated samples.</span>
+          </p>
+        </section>
+        <section class="block" id="l3-crit" data-page="60">
+          <h2>8. Critical Values Define the Rejection Region</h2>
+          <p>A test statistic measures how far the sample sits from H0, in SE units. Under H0 it follows a known reference distribution, such as a t distribution. <b>Reject H0 if the data arises with low enough probability</b> under that reference. “Low enough” is the significance level you already chose.</p>
+          <p>That low-probability set of statistic values is the <b>rejection region</b>. The <b>cutoff points are the boundary of this region</b>. Each cutoff is a <b>critical value</b>, also called a critical point. For a two-sided 5% t test the course uses the cutoffs −2 and +2. Landing beyond either cutoff is the line of “beyond reasonable doubt.” You can still reject a true H0: that event is the Type I error, and its probability is held at α.</p>
+          <p class="formula">Reject H0 when t &lt; −c or t &gt; c
+            <span class="where">c is the critical value. The rejection region is the outside of the two cutoffs. The cutoffs themselves are the boundary. At α = 0.05 the course takes c ≈ 2. The same decision is p-value &lt; α.</span>
+          </p>
+          <p>The <b>p-value</b> is the probability, if H0 is true, of a result at least as far from the null as the one you saw. It is also the smallest α at which this sample would reject. A small p-value means the data would rarely arise by chance under H0, so the rule rejects.</p>
+        </section>
+        <section class="block" id="l3-test" data-page="65">
+          <h2>9. The One-sample t Statistic</h2>
+          <p>Use a one-sample t test for a mean when the observations are independent and the population is treated as normal. With n − 1 degrees of freedom the t curve is the small-sample normal: same centre, heavier tails. Those tails are why a tiny sample needs a cutoff farther out than 1.96.</p>
+          <p class="formula">t = (x&#772; − a) / SE(x&#772;) ∼ t<sub>n − 1</sub>
+            <span class="where">H0: μ = a. H1: μ ≠ a for the two-sided test. SE(x&#772;) = s / √n. The statistic says how many standard errors separate the sample mean from the benchmark a.</span>
+          </p>
+          <p class="formula">Reject H0 when |t| &gt; c, or equivalently when p &lt; α
+            <span class="where">For the course’s 5% two-sided rule, c ≈ 2. Worked check: the sample 5, 6, 7, 8, 9 against a = 7 has x&#772; = 7, so t = 0 and p = 1. Do not reject.</span>
+          </p>
         </section>
         <section class="block" id="l3-two" data-page="69">
-          <h2>7. Paired, Two-group, Many Tests</h2>
-          <p><b>Paired prices:</b> difference = online − offline, then a one-sample test of mean difference = 0. US regular price: mean gap about $0.05, SE about $0.12, t about 0.43, p about 0.66. Do not claim the averages differ.</p>
-          <p><b>Two independent groups:</b> t = (x̄1 − x̄2) / SE, with degrees of freedom n1 + n2 − 2 in the usual equal-variance formula.</p>
-          <p><b>Simple vs composite:</b> one equality, versus a range or “not equal.” <b>Two-sided:</b> μ ≠ a. <b>One-sided:</b> μ &gt; a or μ &lt; a. Match the critical region to the H1 you wrote down.</p>
-          <p><b>Multiple testing:</b> many tests raise the chance that one fails by luck. <b>P-hacking:</b> showing only the rule that delivers the preferred conclusion.</p>
+          <h2>10. Paired, Two Groups, Many Tests</h2>
+          <p>A paired comparison reduces to the one-sample test. Form the difference on each pair, then test whether the mean difference is zero.</p>
+          <p class="formula">t = d&#772; / SE(d&#772;) ∼ t<sub>n − 1</sub>
+            <span class="where">d is online price minus offline price, or whichever order you declared. US regular prices: mean gap about $0.05, SE about $0.12, t about 0.43, p about 0.66. The gap is well inside the cutoffs, so do not claim the two averages differ.</span>
+          </p>
+          <p class="formula">t = (x&#772;<sub>1</sub> − x&#772;<sub>2</sub>) / SE(x&#772;<sub>1</sub> − x&#772;<sub>2</sub>)
+            <span class="where">Two independent groups. The usual equal-variance version uses n1 + n2 − 2 degrees of freedom. A simple hypothesis is one equality, such as μ = a. A composite hypothesis is a range, such as μ ≠ a. A two-sided H1 uses both tails. A one-sided H1 uses one tail. The rejection region has to match the H1 you wrote down.</span>
+          </p>
+          <p><b>Multiple testing:</b> each test has its own 5% chance of a false alarm, so many tests make at least one false alarm likely. <b>P-hacking</b> is choosing, after seeing the results, the comparison that delivers the preferred rejection.</p>
         </section>
-      </div></div>
-      <div class="foot"><div class="foot-row"><span>Inference and Tests Summary</span><span>Page 1 of 1</span></div><div class="guide">Does the evidence support action, or could the pattern be chance?</div></div>
+      </div>
+      <div class="foot"><div class="foot-row"><span>Inference and Tests</span><span>Page 2 of 2</span></div><div class="guide">Does the evidence support action, or could the pattern be chance?</div></div>
     </article>
 
     <article class="sheet" id="sheet-4" data-lesson="4">
@@ -982,7 +1052,7 @@
         <p><button type="button" class="qchip" data-lesson="paper" data-page="2">Q1</button><b>B. Median.</b> <button type="button" class="chapter" data-lesson="2" data-page="39" data-block="l2-stats">Lesson 2 · Chapters 3–4</button>. An extreme value pulls the mean. It does not pull the median. The standard deviation is not a centre.</p>
         <p><button type="button" class="qchip" data-lesson="paper" data-page="2">Q2</button><b>C. Mean.</b> <button type="button" class="chapter" data-lesson="2" data-page="39" data-block="l2-stats">Lesson 2 · Chapters 3–4</button>. Range, variance, and the standard deviation measure spread. The mean measures the centre.</p>
         <p><button type="button" class="qchip" data-lesson="paper" data-page="2">Q3</button><b>B.</b> A confidence interval is a range for the unknown parameter. <button type="button" class="chapter" data-lesson="3" data-page="21" data-block="l3-ci">Lesson 3 · Chapters 5–6</button>. A point estimate is one number. A test is a separate step.</p>
-        <p><button type="button" class="qchip" data-lesson="paper" data-page="2">Q4</button><b>B.</b> The significance level is the largest Type I error rate you tolerate. <button type="button" class="chapter" data-lesson="3" data-page="58" data-block="l3-hyp">Lesson 3 · Chapters 5–6</button>. Type II error is a different probability.</p>
+        <p><button type="button" class="qchip" data-lesson="paper" data-page="2">Q4</button><b>B.</b> The significance level is the largest Type I error rate you tolerate. <button type="button" class="chapter" data-lesson="3" data-page="58" data-block="l3-alpha">Lesson 3 · Chapters 5–6</button>. Type II error is a different probability.</p>
         <p><button type="button" class="qchip" data-lesson="paper" data-page="3">Q5</button><b>B. Slope.</b> In y = a + bx, a is the intercept and b is the change in fitted y for one more unit of x. <button type="button" class="chapter" data-lesson="4" data-page="44" data-block="l4-ols">Lesson 4 · Chapters 7–8</button>.</p>
         <p><button type="button" class="qchip" data-lesson="paper" data-page="3">Q6</button><b>B.</b> R² is the share of the variation in y that the fitted x accounts for. <button type="button" class="chapter" data-lesson="4" data-page="57" data-block="l4-fit">Lesson 4 · Chapters 7–8</button>.</p>
         <p><button type="button" class="qchip" data-lesson="paper" data-page="3">Q7</button><b>B.</b> A quadratic term lets the slope change with x, so the fit can bend. <button type="button" class="chapter" data-lesson="4" data-page="117" data-block="l4-curve">Lesson 4 · Chapter 8</button>. LOWESS is the smooth curve that does not use one quadratic equation.</p>
@@ -1122,11 +1192,13 @@ function highlight(blockId) {
   document.querySelectorAll(".block.on").forEach(el => el.classList.remove("on"));
   if (!blockId) return;
   const block = document.getElementById(blockId);
-  if (block) block.classList.add("on");
+  if (!block) return;
+  block.classList.add("on");
+  block.scrollIntoView({ block: "nearest" });
 }
 
 function nearestBlock(lesson, page) {
-  const blocks = [...document.querySelectorAll("#sheet-" + lesson + " .block")];
+  const blocks = [...document.querySelectorAll('#stage-lesson [data-lesson="' + lesson + '"] .block')];
   let best = null;
   for (const block of blocks) {
     if (Number(block.dataset.page) <= Number(page)) best = block;
@@ -1230,14 +1302,18 @@ document.getElementById("next").addEventListener("click", () => {
 
 document.getElementById("print").addEventListener("click", () => {
   document.querySelectorAll(".print-me").forEach(el => el.classList.remove("print-me"));
-  const sheet = state.tab === "concepts"
-    ? document.getElementById("sheet-concepts")
-    : document.querySelector("#stage-lesson .sheet.active");
-  sheet.classList.add("print-me");
-  const previous = sheet.style.transform;
-  sheet.style.transform = "none";
+  const sheets = state.tab === "concepts"
+    ? [document.getElementById("sheet-concepts")]
+    : [...document.querySelectorAll("#stage-lesson .sheet.active")];
+  sheets.forEach(sheet => {
+    sheet.classList.add("print-me");
+    sheet.dataset.prevTransform = sheet.style.transform;
+    sheet.style.transform = "none";
+  });
   window.print();
-  sheet.style.transform = previous;
+  sheets.forEach(sheet => {
+    sheet.style.transform = sheet.dataset.prevTransform || "";
+  });
 });
 
 window.addEventListener("resize", fitVisible);
