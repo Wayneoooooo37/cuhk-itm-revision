@@ -980,10 +980,16 @@
           <p class="formula">min<sub>β</sub> Σ ( y<sub>i</sub> − β<sub>0</sub> − β<sub>1</sub> x<sub>1i</sub> − … − β<sub>k</sub> x<sub>ki</sub> )<sup>2</sup>
             <span class="where">OLS still minimizes the sum of squared residuals. The search is now over every coefficient at once.</span>
           </p>
-          <p class="formula">SE(β̂<sub>k</sub>) = SD(e) / ( √n · SD(x<sub>k</sub>) · √(1 − R<sub>k</sub><sup>2</sup>) )
-            <span class="where">R<sub>k</sub><sup>2</sup> is the R² from regressing x<sub>k</sub> on the other x’s.</span>
+          <p>SE(β̂<sub>k</sub>), also written SE(Slope<sub>k</sub>), is the standard error of the k-th slope in the multiple regression. It measures how far that slope estimate would typically move around the true slope if a new sample were drawn and the same model estimated again.</p>
+          <p class="formula">SE(β̂<sub>k</sub>) = s / √[ Σ<sub>i=1</sub><sup>n</sup> (x<sub>ik</sub> − x̄<sub>k</sub>)<sup>2</sup> · (1 − R<sub>k</sub><sup>2</sup>) ]</p>
+          <p><b>Residual SD, s:</b> noise in the whole model. More noise, larger SE(β̂<sub>k</sub>).</p>
+          <p><b>Spread of x<sub>k</sub>:</b> Σ (x<sub>ik</sub> − x̄<sub>k</sub>)<sup>2</sup>. More spread in that x, smaller SE(β̂<sub>k</sub>).</p>
+          <p><b>Overlap, 1 − R<sub>k</sub><sup>2</sup>:</b> R<sub>k</sub><sup>2</sup> is the R² from regressing x<sub>k</sub> on the other x’s. The closer that overlap is to 1, the smaller (1 − R<sub>k</sub><sup>2</sup>), and the larger SE(β̂<sub>k</sub>).</p>
+          <p class="formula">Price = β<sub>0</sub> + β<sub>1</sub> Age + β<sub>2</sub> Floor + β<sub>3</sub> MTR distance + u
+            <span class="where">Three slopes: age, floor, and distance to the MTR. SE(β̂<sub>2</sub>) belongs only to the floor slope.</span>
           </p>
-          <p><b>Multicollinearity:</b> x<sub>k</sub> is well explained by the other x’s, so R<sub>k</sub><sup>2</sup> is near 1 and its slope is imprecise. <b>t-test:</b> one coefficient. <b>F-test:</b> several coefficients at once.</p>
+          <p>If β̂<sub>2</sub> = 2.5, in units of 10,000, each extra floor is associated with about 25,000 more, and SE(β̂<sub>2</sub>) = 0.4 means the sampling error of that estimate is about 4,000. An SE of 0.1 means the floor slope is estimated tightly. An SE of 5.0 means the estimate jumps around from sample to sample.</p>
+          <p><b>Multicollinearity:</b> x<sub>k</sub> is well explained by the other x’s, so R<sub>k</sub><sup>2</sup> is near 1, (1 − R<sub>k</sub><sup>2</sup>) is small, and SE(β̂<sub>k</sub>) is large. <b>t-test:</b> one coefficient. <b>F-test:</b> several coefficients at once.</p>
         </section>
       </div>
       <div class="foot"><div class="foot-row"><span>Multiple Regression</span><span>Page 1 of 2</span></div><div class="guide">How sure is the slope, and what does it mean once other x’s are in the equation?</div></div>
