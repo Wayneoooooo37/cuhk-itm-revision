@@ -921,138 +921,264 @@
     </article>
 
     <article class="sheet" id="sheet-5" data-lesson="5">
-      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 5</span></div>
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 5 · page 1 of 2</span></div>
       <h1>Multiple Regression</h1>
       <p class="dek">DOTE 5110 · Lesson 5 · Chapters 9–10</p>
-      <p class="source">Source: Lesson5.pdf.</p>
-      <div class="sheet-body"><div class="cols">
+      <p class="source">Source: Lesson5.pdf. This page is one slope, a new person, and several x’s. The next page is bias, groups, and fit.</p>
+      <div class="sheet-body">
         <section class="block" id="l5-se" data-page="8">
           <h2>1. Uncertainty about a Coefficient</h2>
-          <p class="eq"><b>95% CI for the slope:</b> β̂ ± 2 SE(β̂). A simple SE is SD(e) / (√n · SD(x)). The intercept has its own interval.</p>
-          <p><b>Heteroskedasticity:</b> the residual spread is not constant. <b>Robust SE (HC3):</b> changes SEs, intervals, and tests. It does not change the coefficients.</p>
-          <p class="eq"><b>Test:</b> H0: β = 0 with t = β̂ / SE(β̂). Match 5% with a 95% interval, and 1% with a 99% interval.</p>
-          <p><b>Marketing occupations:</b> female log-wage gap about −15%. The robust interval excludes 0. <b>Computer occupations:</b> about −11%. The robust interval includes 0, so that gap is not established.</p>
+          <p>The fitted slope is one number from one sample. The interval says where the population slope is likely to sit.</p>
+          <p class="formula">CI<sub>95%</sub>(β̂) = [ β̂ − 2 SE(β̂), &nbsp; β̂ + 2 SE(β̂) ]
+            <span class="where">About 95% of such intervals cover the population slope. Match a 5% test with this 95% interval, and a 1% test with a 99% interval.</span>
+          </p>
+          <p class="formula">SE(β̂) = SD(e) / ( √n · SD(x) )
+            <span class="where">This is the simple standard error. A larger residual spread widens it. More observations, or more spread in x, narrow it. The intercept has the same shape of interval, α̂ ± 2 SE(α̂).</span>
+          </p>
+          <p class="formula">H<sub>0</sub>: β = 0 &nbsp;&nbsp;&nbsp; t = β̂ / SE(β̂)
+            <span class="where">Reject a zero slope when |t| is large. Heteroskedasticity means the residual spread is not constant. A robust SE such as HC3 changes the SE, the interval, and the test. It leaves the coefficients themselves unchanged.</span>
+          </p>
+          <p class="formula">Hourly wage = weekly earnings / usual weekly hours
+            <span class="where">Men often work more hours, so a weekly-earnings gap mixes the wage with the hours. The gender model is then ln(wage) = α + β × female, and 100β is about the percent gap.</span>
+          </p>
+          <p>In marketing occupations the female log-wage gap is about −15%, and the robust interval excludes 0. In computer occupations it is about −11%, and the robust interval includes 0, so that gap is not established.</p>
         </section>
         <section class="block" id="l5-pi" data-page="28">
           <h2>2. Mean Interval versus a New Person</h2>
-          <p><b>CI for the mean:</b> uncertainty about average Y at a given X. Narrowest near the centre of the data.</p>
-          <p><b>Prediction interval:</b> uncertainty about one new observation. It adds residual noise, so it is much wider. In the age–wage plot the band around the line is the mean. The wide band is one worker.</p>
-          <p><b>External validity:</b> whether the result travels to other people, places, and periods. Significance inside the sample does not answer that.</p>
+          <p class="formula">ŷ = α̂ + β̂ x
+            <span class="where">This is the fitted average of y at that x. The confidence interval is uncertainty about that average. It is narrowest near the centre of the observed x’s.</span>
+          </p>
+          <p class="formula">One new y = ŷ + residual noise
+            <span class="where">A prediction interval is uncertainty about one new observation. It adds the residual, so it is much wider than the band around the mean. In the age–wage plot the tight band is the average worker. The wide band is one worker.</span>
+          </p>
+          <p>External validity asks whether the result travels to other people, places, and periods. A significant slope inside this sample does not answer that.</p>
         </section>
         <section class="block" id="l5-multi" data-page="50">
           <h2>3. Several Explanatory Variables</h2>
-          <p class="eq"><b>Model:</b> E[Y] = β0 + β1 X1 + … + βk Xk. OLS minimizes the sum of squared residuals.</p>
-          <p><b>Each slope:</b> the average difference in Y for one unit of that X when the other included X’s are held fixed.</p>
-          <p><b>Multicollinearity:</b> Xk is well explained by the other X’s, so its slope is imprecise. <b>t-test:</b> one coefficient. <b>F-test:</b> several coefficients at once.</p>
+          <p class="formula">E[y] = β<sub>0</sub> + β<sub>1</sub> x<sub>1</sub> + … + β<sub>k</sub> x<sub>k</sub>
+            <span class="where">Each slope is the average difference in y for one unit of that x when the other included x’s are held fixed.</span>
+          </p>
+          <p class="formula">min<sub>β</sub> Σ ( y<sub>i</sub> − β<sub>0</sub> − β<sub>1</sub> x<sub>1i</sub> − … − β<sub>k</sub> x<sub>ki</sub> )<sup>2</sup>
+            <span class="where">OLS still minimizes the sum of squared residuals. The search is now over every coefficient at once.</span>
+          </p>
+          <p class="formula">SE(β̂<sub>k</sub>) = SD(e) / ( √n · SD(x<sub>k</sub>) · √(1 − R<sub>k</sub><sup>2</sup>) )
+            <span class="where">R<sub>k</sub><sup>2</sup> is the R² from regressing x<sub>k</sub> on the other x’s. When that R² is near 1, x<sub>k</sub> is multicollinear with the rest and its slope is imprecise. A t-test is one coefficient. An F-test is several coefficients at once.</span>
+          </p>
         </section>
+      </div>
+      <div class="foot"><div class="foot-row"><span>Multiple Regression</span><span>Page 1 of 2</span></div><div class="guide">How sure is the slope, and what does it mean once other x’s are in the equation?</div></div>
+    </article>
+
+    <article class="sheet" id="sheet-5b" data-lesson="5">
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 5 · page 2 of 2</span></div>
+      <h1>Bias, Groups, and Fit</h1>
+      <p class="dek">DOTE 5110 · Lesson 5 · Chapters 9–10</p>
+      <p class="source">Source: Lesson5.pdf, slides 62, 73–74, and 81–87.</p>
+      <div class="sheet-body">
         <section class="block" id="l5-ovb" data-page="62">
           <h2>4. Omitted-variable Bias</h2>
-          <p><b>Comparison:</b> short slope β of Y on X, versus long slope β1 of Y on X and Z. From Z = γ + δX,</p>
-          <p class="eq"><b>Bias:</b> β − β1 = δ · β2. The sign is (how Z moves with X) times (how Y moves with Z).</p>
-          <p><b>Earnings example:</b> women are younger (δ &lt; 0) and age raises log wages (β2 &gt; 0), so the short regression overstates the gap. Check: −0.195 − (−0.185) = −0.01 = (−1.484)×(0.007).</p>
+          <p>Compare the short regression of y on x with the long regression that also includes z.</p>
+          <p class="formula">Short: y = α + β x &nbsp;&nbsp;&nbsp; Long: y = β<sub>0</sub> + β<sub>1</sub> x + β<sub>2</sub> z
+            <span class="where">β is the slope when z is left out. β<sub>1</sub> is the slope of the same x once z is included.</span>
+          </p>
+          <p class="formula">z = γ + δ x &nbsp;&nbsp;&nbsp; β − β<sub>1</sub> = δ β<sub>2</sub>
+            <span class="where">The bias equals (how z moves with x) times (how y moves with z). The sign of the product is the direction in which the short slope is pulled.</span>
+          </p>
+          <p>In the earnings sample, women are younger, so δ &lt; 0, and age raises log wages, so β<sub>2</sub> &gt; 0. The product is negative, and the short regression overstates the female gap. The identity checks: −0.195 − (−0.185) = −0.01, and (−1.484) × (0.007) = −0.01.</p>
         </section>
         <section class="block" id="l5-x" data-page="73">
           <h2>5. Indicators and Interactions</h2>
-          <p><b>Dummies:</b> one 0/1 for a binary factor, with the other category as the reference. k categories need k − 1 indicators.</p>
-          <p class="eq"><b>Intercept shift:</b> Y = β0 + β1 X + β2 D. <b>Slope shift only:</b> add β2 (D · X), not a standalone D. <b>Both:</b> Y = β0 + β1 X + β2 D + β3 (D · X).</p>
-          <p><b>Female × age:</b> a negative interaction means the age slope is flatter for women. A female coefficient near 0 means the gap is not a constant shift at every age. Continuous variables use the product the same way.</p>
+          <p>A binary factor uses one 0/1 indicator, and the other category is the reference. k categories need k − 1 indicators. Three wage equations then let the line differ by group.</p>
+          <p class="formula">y = β<sub>0</sub> + β<sub>1</sub> x + β<sub>2</sub> D
+            <span class="where">Same slope, different intercept. β<sub>2</sub> is the vertical shift for the group with D = 1.</span>
+          </p>
+          <p class="formula">y = β<sub>0</sub> + β<sub>1</sub> x + β<sub>2</sub> (D × x)
+            <span class="where">Same intercept, different slope. The group slope is β<sub>1</sub> + β<sub>2</sub>. There is no standalone D in this version.</span>
+          </p>
+          <p class="formula">y = β<sub>0</sub> + β<sub>1</sub> x + β<sub>2</sub> D + β<sub>3</sub> (D × x)
+            <span class="where">Different intercept and different slope. A negative female × age term means the age slope is flatter for women. A female coefficient near 0 means the gap is not a constant shift at every age. A product of two continuous variables works the same way.</span>
+          </p>
         </section>
         <section class="block" id="l5-fit" data-page="81">
           <h2>6. Fit, the Diagonal Plot, Bargains</h2>
-          <p><b>R²:</b> never falls when you add a regressor. <b>Adjusted R²:</b> charges for the extra coefficients and can fall.</p>
-          <p><b>Diagonal plot:</b> observed Y horizontal, fitted Y vertical, with a 45-degree line. Below the line, the model underpredicts. Above the line, it overpredicts.</p>
-          <p><b>Hotel residual:</b> observed price minus the fit from distance and rating. A large negative residual is cheaper than the model’s average. A screen for a closer look, not proof of a bargain.</p>
+          <p class="formula">R<sup>2</sup> = SSR / SST = 1 − SSE / SST
+            <span class="where">R² never falls when you add a regressor. It can rise because the extra variable soaks up noise.</span>
+          </p>
+          <p class="formula">R<sup>2</sup><sub>adj</sub> = 1 − [ SSE / (n − k − 1) ] / [ SST / (n − 1) ]
+            <span class="where">k is the number of regressors, not counting the intercept. Adjusted R² charges for the extra coefficients and can fall.</span>
+          </p>
+          <p class="formula">e<sub>i</sub> = y<sub>i</sub> − ŷ<sub>i</sub>
+            <span class="where">On the diagonal plot, observed y is horizontal and fitted y is vertical, with the line ŷ = y. Below the line, ŷ &lt; y, so e &gt; 0 and the model underpredicts. Above the line, the model overpredicts.</span>
+          </p>
+          <p>For a Vienna hotel, the residual is observed price minus the fit from distance and rating. A large negative residual means the price sits below the model’s average. That is a screen for a closer look. Missing attributes can produce the same gap.</p>
         </section>
-      </div></div>
-      <div class="foot"><div class="foot-row"><span>Multiple Regression Summary</span><span>Page 1 of 1</span></div><div class="guide">How sure is the slope, and does it survive once other factors are in the equation?</div></div>
+      </div>
+      <div class="foot"><div class="foot-row"><span>Multiple Regression</span><span>Page 2 of 2</span></div><div class="guide">Does the slope survive once the left-out factor, or the group, is written into the equation?</div></div>
     </article>
 
     <article class="sheet" id="sheet-6" data-lesson="6">
-      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 6</span></div>
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 6 · page 1 of 2</span></div>
       <h1>Prediction and LASSO</h1>
       <p class="dek">DOTE 5110 · Lesson 6 · Chapters 13–14</p>
-      <p class="source">Source: Lesson6.pdf.</p>
-      <div class="sheet-body"><div class="cols">
+      <p class="source">Source: Lesson6.pdf. This page is the error and the score used to choose a model. The next page is the used-car comparison, the log, and LASSO.</p>
+      <div class="sheet-body">
         <section class="block" id="l6-task" data-page="7">
           <h2>1. Define the Prediction First</h2>
-          <p><b>Name first:</b> the target Y, the predictors X, the unit, and the decision. Labelled data build the model. Live data are the cases you then score.</p>
-          <p><b>Outputs:</b> a point or an interval. A logit or probit predicts P(Y = 1). A classifier predicts the class itself.</p>
+          <p>Name the target y, the predictors x, the unit, and the decision before fitting anything. Labelled rows build the model. Live data are the cases you then score.</p>
+          <p class="formula">Point: one ŷ &nbsp;&nbsp;&nbsp; Interval: a range for y
+            <span class="where">A logit or probit predicts P(y = 1). A classifier predicts the class itself, 1 or 0. The output you need is part of the task, not a detail added later.</span>
+          </p>
         </section>
         <section class="block" id="l6-err" data-page="9">
           <h2>2. Error, Loss, Bias, and Variance</h2>
-          <p><b>Prediction error:</b> predicted minus actual. Part is reducible. Part is irreducible noise.</p>
-          <p><b>Loss:</b> turns errors into a cost. Squared loss is the usual choice. It is symmetric and convex.</p>
-          <p class="eq"><b>MSE:</b> (1/n) Σ (ŷ − y)². <b>RMSE:</b> √MSE, in the units of Y.</p>
-          <p><b>Test error:</b> bias², variance of the prediction, and irreducible noise. <b>Underfitting:</b> too simple, high bias. <b>Overfitting:</b> the model fits training noise and then predicts new cases worse.</p>
+          <p class="formula">e = ŷ − y
+            <span class="where">Prediction error is predicted minus actual. Part of it is reducible model error. Part is irreducible noise, the randomness that remains even with the right model.</span>
+          </p>
+          <p class="formula">L(e) = e<sup>2</sup> = (ŷ − y)<sup>2</sup>
+            <span class="where">Squared loss turns the error into a cost. It is symmetric, so a miss of +3 costs the same as a miss of −3, and it is convex, so larger misses cost more than proportionally.</span>
+          </p>
+          <p class="formula">MSE = (1/n) Σ (ŷ<sub>i</sub> − y<sub>i</sub>)<sup>2</sup> &nbsp;&nbsp;&nbsp; RMSE = √MSE
+            <span class="where">MSE averages the squared misses. RMSE puts that average back in the units of y.</span>
+          </p>
+          <p class="formula">Expected test MSE = Bias<sup>2</sup> + prediction variance + σ<sup>2</sup>
+            <span class="where">The true model is y = f(x) + ε, with E[ε] = 0 and Var(ε) = σ<sup>2</sup>. Underfitting is a model that is too simple, so bias is high. Overfitting fits training noise, so the prediction varies and new cases are worse.</span>
+          </p>
         </section>
         <section class="block" id="l6-select" data-page="34">
           <h2>3. How a Model Is Chosen</h2>
-          <p class="eq"><b>AIC:</b> −2 ln L + 2(p + 1). <b>BIC:</b> −2 ln L + ln(n)(p + 1). Lower is better. BIC punishes extra parameters more as n grows.</p>
-          <p><b>Likelihood:</b> with normal errors, maximum likelihood and OLS give the same coefficients. For a binary outcome they do not.</p>
-          <p><b>Holdout:</b> fit on training rows (course example 70/30) and score the untouched rows. <b>K-fold:</b> every development row is scored out of sample once. The test fold is not for designing features or tuning.</p>
+          <p class="formula">L(θ | D) = Pr(D | θ)
+            <span class="where">The likelihood is how probable the observed data are under the parameters θ. Maximizing it finds the best-fitting parameters. With normal errors, maximum likelihood and OLS give the same coefficients. For a binary outcome they do not.</span>
+          </p>
+          <p class="formula">AIC = −2 ln L + 2(p + 1)
+            <span class="where">ln L rewards fit. p is the number of parameters, and the second term charges for complexity. Lower AIC is better.</span>
+          </p>
+          <p class="formula">BIC = −2 ln L + ln(n) (p + 1)
+            <span class="where">BIC uses the same fit term and a heavier charge. The charge grows with the sample size n, so extra parameters are punished more as n grows. Lower BIC is better.</span>
+          </p>
+          <p>A holdout fits on the training rows, 70% in the course example, and scores the untouched 30%. K-fold scores every development row out of sample once. The test fold is not for designing features or tuning.</p>
         </section>
+      </div>
+      <div class="foot"><div class="foot-row"><span>Prediction and LASSO</span><span>Page 1 of 2</span></div><div class="guide">What is the miss, and which score punishes a model that only fits the rows it was trained on?</div></div>
+    </article>
+
+    <article class="sheet" id="sheet-6b" data-lesson="6">
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 6 · page 2 of 2</span></div>
+      <h1>Choosing a Model That Still Works</h1>
+      <p class="dek">DOTE 5110 · Lesson 6 · Chapters 13–14</p>
+      <p class="source">Source: Lesson6.pdf, slides 41–45, 65, and 68–71.</p>
+      <div class="sheet-body">
         <section class="block" id="l6-cars" data-page="41">
           <h2>4. The Used-car Lesson</h2>
-          <p><b>Full sample:</b> RMSE, R², and adjusted R² prefer Model 5. BIC prefers Model 3. AIC prefers Model 4.</p>
-          <p><b>Holdout:</b> RMSE and BIC prefer Model 3. Five-fold RMSE prefers Model 3. Training fit and an out-of-sample score can crown different models. Compare prediction intervals, not only the point.</p>
+          <p>On the full sample, RMSE, R², and adjusted R² prefer Model 5. BIC prefers Model 3. AIC prefers Model 4. The same cars, scored different ways, do not agree.</p>
+          <p>On a holdout, RMSE and BIC prefer Model 3. Five-fold RMSE also prefers Model 3. Training fit and an out-of-sample score can crown different models. Compare the prediction intervals, not only the point.</p>
         </section>
         <section class="block" id="l6-flow" data-page="61">
           <h2>5. Workflow, and Predicting the Log</h2>
-          <p><b>Steps:</b> specify the decision, the unit, and Y. Engineer X with explicit missing-data rules. Select with validation. Estimate on training data. Plot fitted against observed.</p>
-          <p><b>Stability:</b> the relationship holds where you deploy. <b>Stationarity:</b> it holds over time.</p>
-          <p><b>Retransformation:</b> exp(fitted log) is not in general the mean of Y. Under a log-normal model the mean needs a correction that uses the residual SD.</p>
+          <p>Specify the decision, the unit, and y. Engineer x with an explicit rule for missing values. Select with validation. Estimate on the training rows. Plot fitted against observed. Stability means the relationship holds where you deploy. Stationarity means it holds over time.</p>
+          <p class="formula">exp(ln̂ y) ≠ E[y | x]
+            <span class="where">If the model was fit to ln y, exponentiating the fitted log returns a point on the log scale. That point is not the mean of y.</span>
+          </p>
+          <p class="formula">E[y | x] = exp( ln̂ y + σ̂<sup>2</sup> / 2 )
+            <span class="where">Under a log-normal model the mean needs this correction. σ̂ is the standard deviation of the regression residual. Leaving it out pulls the predicted level down.</span>
+          </p>
         </section>
         <section class="block" id="l6-lasso" data-page="68">
           <h2>6. LASSO</h2>
-          <p class="eq"><b>Objective:</b> Σ (y − β0 − Σ βj xj)² + α Σ |βj|. The intercept is not penalized. α = 0 is OLS. Larger α, smaller slopes. Some slopes land on exactly 0.</p>
-          <p><b>Standardize:</b> mean 0 and SD 1, or a variable wins because of its units. Fit the scaler on the training rows only. Choose α by cross-validation, then score the untouched test sample.</p>
-          <p><b>Airbnb:</b> OLS Model 7 has CV RMSE about 39.4. A tuned LASSO cuts a few hundred candidates to about 70 and lowers RMSE to about 38. When external validity is doubtful, prefer the simpler model. LASSO is not causal.</p>
+          <p>LASSO is least absolute shrinkage and selection. It starts from the linear model and adds a penalty on the size of the slopes.</p>
+          <p class="formula">min<sub>β</sub> Σ ( y<sub>i</sub> − β<sub>0</sub> − Σ<sub>j</sub> β<sub>j</sub> x<sub>ji</sub> )<sup>2</sup> + α Σ<sub>j</sub> |β<sub>j</sub>|
+            <span class="where">The first sum is the OLS squared error. The second sum is the penalty. The intercept is not inside that penalty. Some slopes land on exactly 0, which is the variable selection.</span>
+          </p>
+          <p class="formula">α = 0 &nbsp; gives OLS &nbsp;&nbsp;&nbsp; larger α &nbsp; gives smaller slopes
+            <span class="where">α = 0 removes the penalty, so LASSO is OLS. As α grows, every slope is pulled toward 0, and at a large enough α they are all 0. Choose α by cross-validation, then score the untouched test sample.</span>
+          </p>
+          <p class="formula">x′ = ( x − x̄ ) / SD(x)
+            <span class="where">After this, x′ has mean 0 and SD 1. Without it, a variable can win the penalty contest because of its units. Fit the scaler on the training rows only.</span>
+          </p>
+          <p>On the Airbnb example, OLS Model 7 has a cross-validated RMSE of about 39.4. A tuned LASSO cuts a few hundred candidates to about 70 and lowers RMSE to about 38. When external validity is doubtful, prefer the simpler model. LASSO is a prediction tool, not a causal one.</p>
         </section>
-      </div></div>
-      <div class="foot"><div class="foot-row"><span>Prediction and LASSO Summary</span><span>Page 1 of 1</span></div><div class="guide">Which model will still work on new cases, and how do we check before anyone uses it?</div></div>
+      </div>
+      <div class="foot"><div class="foot-row"><span>Prediction and LASSO</span><span>Page 2 of 2</span></div><div class="guide">Which model will still work on new cases, and how do we check before anyone uses it?</div></div>
     </article>
 
     <article class="sheet" id="sheet-7" data-lesson="7">
-      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 7</span></div>
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 7 · page 1 of 2</span></div>
       <h1>Causal Analysis</h1>
       <p class="dek">DOTE 5110 · Lesson 7 · Chapters 19–20</p>
-      <p class="source">Source: Lesson7.pdf.</p>
-      <div class="sheet-body"><div class="cols">
+      <p class="source">Source: Lesson7.pdf. This page is the effect you cannot see and the gap you can compute. The next page is when that gap is the effect.</p>
+      <div class="sheet-body">
         <section class="block" id="l7-why" data-page="7">
           <h2>1. A Forecast Is Not a What-if</h2>
-          <p><b>Predictive question:</b> who or what is likely to show a high outcome. <b>Causal question:</b> what would happen if we changed one thing.</p>
-          <p><b>Traps:</b> high prices and high sales can sit together because of quality. Hospitals and poor health move together for other reasons. Optimization can also hide a real cause.</p>
-          <p><b>A design is required:</b> randomization, a natural experiment, conditional independence, an instrument, a discontinuity, or another stated strategy.</p>
+          <p>A predictive question asks who or what is likely to show a high outcome. A causal question asks what would happen if one thing changed. High prices and high sales can sit together because of quality. Hospitals and poor health move together for other reasons. A credible claim needs a design: randomization, a natural experiment, conditional independence, an instrument, a discontinuity, or another stated strategy.</p>
         </section>
         <section class="block" id="l7-po" data-page="15">
           <h2>2. Potential Outcomes</h2>
-          <p><b>Treatment:</b> T = 1 if the unit receives the action, T = 0 if it receives the comparison. Change one thing.</p>
-          <p><b>Potential outcomes:</b> Y¹ if treated, Y⁰ if not. <b>ITE:</b> Y¹ − Y⁰. <b>Counterfactual:</b> the outcome you do not see. No observed table contains the ITE.</p>
-          <p class="eq"><b>Switching equation:</b> Y = T·Y¹ + (1 − T)·Y⁰. T = 1 shows Y¹. T = 0 shows Y⁰. The slide’s “hence” lines swap these two cases.</p>
+          <p class="formula">T<sub>i</sub> = 1 if unit i is treated, &nbsp; T<sub>i</sub> = 0 if unit i is the comparison
+            <span class="where">Change one thing. The comparison is the same unit without the action.</span>
+          </p>
+          <p class="formula">ITE<sub>i</sub> = Y<sub>i</sub><sup>1</sup> − Y<sub>i</sub><sup>0</sup>
+            <span class="where">Y<sup>1</sup> is the outcome if treated. Y<sup>0</sup> is the outcome if not. The counterfactual is the one you do not see. No observed table contains both, so the ITE is defined and still unobservable.</span>
+          </p>
+          <p class="formula">Y<sub>i</sub> = T<sub>i</sub> Y<sub>i</sub><sup>1</sup> + (1 − T<sub>i</sub>) Y<sub>i</sub><sup>0</sup>
+            <span class="where">This is the switching equation. T = 1 shows Y<sup>1</sup>. T = 0 shows Y<sup>0</sup>. The slide’s “hence” lines reverse those two cases.</span>
+          </p>
         </section>
         <section class="block" id="l7-ate" data-page="26">
           <h2>3. ATE, ATT, ATU, and the Naive Gap</h2>
-          <p class="eq"><b>ATE:</b> E[Y¹ − Y⁰], the average if the action were applied to everyone. <b>ATT:</b> the effect on those who received it. <b>ATU:</b> the effect those who did not receive it would have had.</p>
-          <p class="eq"><b>SDO:</b> E[Y | T = 1] − E[Y | T = 0]. SDO = ATT + selection bias. Selection bias = E[Y⁰ | T = 1] − E[Y⁰ | T = 0].</p>
-          <p><b>Four-row table:</b> ITE values −1, 0, +1, −1, so ATE = −0.25, ATT = 0, ATU = −0.5. Observed means 7.5 and 5.5, so SDO = 2 and selection bias = 2. Use the formula, not the slide’s swapped ATE and ATU.</p>
+          <p class="formula">ATE = E[Y<sup>1</sup> − Y<sup>0</sup>] = E[Y<sup>1</sup>] − E[Y<sup>0</sup>]
+            <span class="where">The average treatment effect is the average individual effect if the action were applied to everyone. It can be near zero because positive and negative effects cancel.</span>
+          </p>
+          <p class="formula">ATT = E[Y<sup>1</sup> | T = 1] − E[Y<sup>0</sup> | T = 1]
+            <span class="where">The effect on those who received the action. The second term is their counterfactual, which is not in the data.</span>
+          </p>
+          <p class="formula">ATU = E[Y<sup>1</sup> | T = 0] − E[Y<sup>0</sup> | T = 0]
+            <span class="where">The effect those who did not receive the action would have had. The first term is their counterfactual.</span>
+          </p>
+          <p class="formula">SDO = E[Y | T = 1] − E[Y | T = 0]
+            <span class="where">The simple difference in outcomes is the only gap you can compute from the observed column. It is the treated average minus the untreated average.</span>
+          </p>
+          <p class="formula">SDO = ATT + ( E[Y<sup>0</sup> | T = 1] − E[Y<sup>0</sup> | T = 0] )
+            <span class="where">The term in parentheses is selection bias: how the two groups would have differed with no treatment. Add and subtract E[Y<sup>0</sup> | T = 1] to split the observed gap into the effect on the treated and that bias.</span>
+          </p>
+          <p>In the four-row table the individual effects are −1, 0, +1, and −1, so ATE = −0.25, ATT = 0, and ATU = −0.5. The observed means are 7.5 and 5.5, so SDO = 2 and the selection bias is 2. Use these formulas. The slide swaps the ATE and the ATU.</p>
         </section>
+      </div>
+      <div class="foot"><div class="foot-row"><span>Causal Analysis</span><span>Page 1 of 2</span></div><div class="guide">Which average is the effect, and which average is only the gap between the groups you can see?</div></div>
+    </article>
+
+    <article class="sheet" id="sheet-7b" data-lesson="7">
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 7 · page 2 of 2</span></div>
+      <h1>When the Gap Is the Effect</h1>
+      <p class="dek">DOTE 5110 · Lesson 7 · Chapters 19–20</p>
+      <p class="source">Source: Lesson7.pdf, slides 34–35 and 38–42.</p>
+      <div class="sheet-body">
         <section class="block" id="l7-id" data-page="34">
           <h2>4. When the Naive Gap Is Enough</h2>
-          <p><b>Independence:</b> (Y⁰, Y¹) is independent of T. Then selection bias is 0 and SDO = ATT = ATE = ATU.</p>
-          <p><b>SUTVA:</b> the same dose, no interference across units, and no change in the effect just because the programme grows. If these fail, the comparison is not the effect you think you are estimating.</p>
+          <p class="formula">(Y<sup>0</sup>, Y<sup>1</sup>) ⊥ T
+            <span class="where">Independence: treatment is assigned independently of both potential outcomes. Then E[Y<sup>0</sup> | T = 1] = E[Y<sup>0</sup> | T = 0], so selection bias is 0.</span>
+          </p>
+          <p class="formula">SDO = ATT = ATE = ATU
+            <span class="where">Once independence holds, the observed gap equals every one of those averages. SUTVA is the other requirement: the same dose, no interference across units, and no change in the effect just because the programme grows. If either fails, the comparison is a different quantity from the effect you named.</span>
+          </p>
         </section>
         <section class="block" id="l7-exp" data-page="38">
           <h2>5. Where Random Assignment Helps</h2>
-          <p><b>Natural experiment:</b> a rule or shock outside the unit’s choice, such as weather, a cutoff, a boundary, or a start date. <b>Lab:</b> controlled delivery. <b>Field:</b> real behaviour. <b>A/B test:</b> random assignment of users, sessions, or impressions.</p>
-          <p><b>Balance:</b> random assignment makes selection bias zero in expectation. Pre-treatment variables such as age or education should be similar across arms.</p>
+          <p>A natural experiment is a rule or shock outside the unit’s choice, such as weather, a cutoff, a boundary, or a start date. A lab experiment controls the delivery. A field experiment watches real behaviour. An A/B test randomly assigns users, sessions, or impressions.</p>
+          <p class="formula">Random assignment ⇒ E[selection bias] = 0
+            <span class="where">The bias is zero in expectation, which is why the observed gap estimates the average treatment effect. Pre-treatment variables such as age or education should then look similar across arms. That similarity is the balance check.</span>
+          </p>
         </section>
         <section class="block" id="l7-ab" data-page="42">
           <h2>6. The Advertising Test</h2>
-          <p><b>A:</b> 3,323 clicks and 32 actions. <b>B:</b> 3,128 clicks and 21 actions. Clicks differ (p ≈ 0.015). Actions do not clearly (p ≈ 0.131).</p>
-          <p><b>Cost per action:</b> about $31 for A and $48 for B. A detectable click gap is not, by itself, the campaign decision. <b>Guardrail:</b> check that the winning arm did not harm another outcome.</p>
+          <p>Version A is “Number 1 in Central Europe.” Version B is “Top 50 in the World.” Each row is one eligible impression, assigned at random.</p>
+          <p class="formula">Clicks: A 3,323 vs B 3,128 &nbsp;&nbsp;&nbsp; p ≈ 0.015
+            <span class="where">The click rates differ. A detectable click gap is one outcome, not the campaign decision by itself.</span>
+          </p>
+          <p class="formula">Actions: A 32 vs B 21 &nbsp;&nbsp;&nbsp; p ≈ 0.131
+            <span class="where">The action counts do not clearly differ. Cost per action is about $31 for A and about $48 for B. A guardrail checks that the winning arm did not harm another outcome.</span>
+          </p>
         </section>
-      </div></div>
-      <div class="foot"><div class="foot-row"><span>Causal Analysis Summary</span><span>Page 1 of 1</span></div><div class="guide">Will this action change the outcome, and what comparison would make that claim credible?</div></div>
+      </div>
+      <div class="foot"><div class="foot-row"><span>Causal Analysis</span><span>Page 2 of 2</span></div><div class="guide">Will this action change the outcome, and what comparison would make that claim credible?</div></div>
     </article>
 
     <article class="sheet" id="sheet-8" data-lesson="8">
