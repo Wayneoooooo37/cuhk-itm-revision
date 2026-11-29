@@ -526,6 +526,7 @@
             <button class="concept" data-lesson="6" data-page="11" data-block="l6-err">MSE and RMSE</button> ·
             <button class="concept" data-lesson="6" data-page="12" data-block="l6-err">Bias–variance trade-off</button> ·
             <button class="concept" data-lesson="6" data-page="33" data-block="l6-err">Underfitting and overfitting</button> ·
+            <button class="concept" data-lesson="6" data-page="34" data-block="l6-select">Direct and indirect selection</button> ·
             <button class="concept" data-lesson="6" data-page="40" data-block="l6-select">AIC and BIC</button> ·
             <button class="concept" data-lesson="6" data-page="45" data-block="l6-select">Holdout validation</button> ·
             <button class="concept" data-lesson="6" data-page="50" data-block="l6-select">K-fold cross-validation</button> ·
@@ -1077,6 +1078,9 @@
         </section>
         <section class="block" id="l6-select" data-page="34">
           <h2>3. How a Model Is Chosen</h2>
+          <p><b>Avoid overfitting to ensure external validity.</b> A model that fits noise in the training rows predicts new people, places, and periods worse. The selection step is the check that the fit still travels.</p>
+          <p><b>Fit or loss:</b> R², log loss, deviance, or MSE. Deviance = −2 ln L. Lower loss is better.</p>
+          <p><b>Direct method:</b> an explicit penalty for complexity, scored on the full sample. Adjusted R², AIC, and BIC are the three penalties used here.</p>
           <p class="formula">L(θ | D) = Pr(D | θ)
             <span class="where">The likelihood is how probable the observed data are under the parameters θ. Maximizing it finds the best-fitting parameters. With normal errors, maximum likelihood and OLS give the same coefficients. For a binary outcome they do not.</span>
           </p>
@@ -1086,8 +1090,13 @@
           <p class="formula">BIC = −2 ln L + ln(n) (p + 1)
             <span class="where">BIC uses the same fit term and a heavier charge. The charge grows with the sample size n, so extra parameters are punished more as n grows. Lower BIC is better.</span>
           </p>
-          <p><b>Holdout validation:</b> fit on the training rows, 70% in the course example, and score the untouched 30%.</p>
-          <p><b>K-fold cross-validation:</b> every development row is scored out of sample once. The test fold is not for designing features or tuning.</p>
+          <p><b>Indirect method:</b> split the rows into a training set and a test sample. Fit on the training rows. Score only the rows the model did not see.</p>
+          <p><b>Holdout validation:</b> one split. The course example keeps 70% to train and scores the untouched 30%. Those test rows are not used to design features or to tune the model.</p>
+          <p><b>K-fold cross-validation:</b> cut the development rows into K folds and rotate which fold is held out. The course example uses K = 5, so each test fold is 20% of the rows.</p>
+          <p class="formula">CV score = (1/K) Σ<sub>k=1</sub><sup>K</sup> (score of fold k)
+            <span class="where">Round k fits on the other K − 1 folds and scores only fold k. After K rounds, every development row has been scored out of sample once. The model with the best average is chosen. In the used-car example the score is RMSE, and the five-fold average picks Model 3.</span>
+          </p>
+          <p>A fold that is the test fold in that round is not used to design features or to tune. The average is more stable than one 70/30 split, because a single unlucky test slice no longer decides the ranking by itself.</p>
         </section>
       </div>
       <div class="foot"><div class="foot-row"><span>Prediction and LASSO</span><span>Page 1 of 2</span></div><div class="guide">What is the miss, and which score punishes a model that only fits the rows it was trained on?</div></div>
