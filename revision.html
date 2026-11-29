@@ -534,6 +534,7 @@
             <button class="concept" data-lesson="6" data-page="58" data-block="l6-flow">Stability and stationarity</button> ·
             <button class="concept" data-lesson="6" data-page="65" data-block="l6-flow">Log retransformation</button> ·
             <button class="concept" data-lesson="6" data-page="68" data-block="l6-lasso">LASSO</button> ·
+            <button class="concept" data-lesson="6" data-page="68" data-block="l6-remark">Lineup remark</button> ·
             <button class="concept" data-lesson="6" data-page="70" data-block="l6-lasso">Penalty α</button> ·
             <button class="concept" data-lesson="6" data-page="71" data-block="l6-lasso">Standardization</button> ·
             <button class="concept" data-lesson="6" data-page="122" data-block="l6-lasso">Cross-validated penalty</button>
@@ -1144,6 +1145,22 @@
             <span class="where">Standardization. After this, x′ has mean 0 and SD 1. Without it, a variable can win the penalty contest because of its units.</span>
           </p>
           <p>On the Airbnb example, OLS Model 7 has a cross-validated RMSE of about 39.4. A tuned LASSO cuts a few hundred candidates to about 70 and lowers RMSE to about 38. When external validity is doubtful, prefer the simpler model. LASSO is a prediction tool, not a causal one.</p>
+        </section>
+        <section class="block" id="l6-remark" data-page="68">
+          <h2>7. Remark: one lineup, three jobs</h2>
+          <p>A memory aid for ordinary least squares, a penalty, and AIC or BIC. The slides write the penalty cap as α. The same cap is often called λ.</p>
+          <p><b>English.</b> You are picking a basketball lineup and a tactic, and the aim is to win, or at least to concede less. That is what least squares is doing.</p>
+          <p>The players X<sub>1</sub>, X<sub>2</sub>, X<sub>3</sub>, … are the variables you can use. Playing time β̂<sub>1</sub>, β̂<sub>2</sub>, β̂<sub>3</sub>, … is the slope each variable is given. Points conceded, SSE, is the gap between this team and a perfect performance.</p>
+          <p><b>Ordinary LS.</b> The coach’s only aim in this practice game is min SSE. Whoever reduces the points conceded gets on the court. The coach may send on ten extra substitutes, or play two overlapping players at once, one all attack and one all defence, so the coefficients become large and opposite in sign. That is multicollinearity. The practice game, the training set, looks good. Against a new opponent, new data, the lineup falls apart. That is overfitting.</p>
+          <p><b>A penalty, Ridge or Lasso.</b> The league sets a stamina cap λ, so more playing time costs points. The coach has to change the weights β̂. Ridge, the L2 penalty, says nobody plays the whole game flat out, so playing time is pulled down and evened out. The two overlapping players both still play, with smaller and closer coefficients, and the whole squad still takes the court. Lasso, the L1 penalty, puts a heavy tax on every roster spot. If the 8th and 9th substitutes contribute less than the tax, their playing time is set to exactly 0 and they leave the list. Only the core starters remain.</p>
+          <p><b>AIC / BIC.</b> These do not go on the court and rewrite β̂ inside one lineup. They are the post-game scorecard that compares a 5-player rotation, an 8-player rotation, and a 12-player rotation. Each extra player costs a headcount fee: AIC charges 2, and BIC charges ln n, which is stricter. The lineup with the lowest score is the one to take next time.</p>
+          <p><b>One line.</b> Ordinary LS only minimizes the error in front of you. Ridge and Lasso put a cap on playing time and change β̂. AIC and BIC add the headcount fee and then choose which lineup is worth using.</p>
+          <p><b>中文。</b> 想像你幫一隊籃球隊執陣容同畫戰術，要喺比賽贏波，或者最少失誤。呢個就係 LS（最小二乘法）喺度做緊嘅事。</p>
+          <p>球員 X<sub>1</sub>, X<sub>2</sub>, X<sub>3</sub>, … 係你手上可用嘅變數。每位球員嘅出場時間 β̂<sub>1</sub>, β̂<sub>2</sub>, β̂<sub>3</sub>, … 係條 LS 公式計出嚟嘅斜率系數。場上失分 SSE 係球隊同完美表現之間嘅差距。投影片寫個懲罰帽做 α，同一頂帽好多時叫 λ。</p>
+          <p><b>普通 LS。</b> 教練只睇眼前呢場練波賽，邊個能減少失分就出邊個。唯一目標係令呢場練波賽失誤最少，min SSE。結果可能會狂加 10 個後備落場，甚至重用兩個打法完全重疊嘅球員，一個狂攻、一個狂守，系數一正一負好極端。呢個就係 multicollinearity。喺眼前呢場練波賽（training set）係好睇，但一落到正式聯賽對新對手（新數據），成個陣容就亂晒。呢個就係 overfitting。</p>
+          <p><b>加 penalty（Ridge / Lasso）。</b> 聯盟設咗體力帽 λ，出場時間愈多要扣分，教練被迫直接修改出賽比重 β̂。Ridge（L2）規定唔准有球員打足全場搏到盡，大家出場時間平均返少少。兩個重疊球員各自嘅 β̂ 都被壓細、拉平，唔會再出現極端打法，但全隊依然有份落場。Lasso（L1）規定每個落場名額都要交重稅。第 8、第 9 個後備落場幫到手嘅分數，少過要交嘅稅，出場時間就減到 0，踢出大名單，只留低最核心嗰幾個主力。</p>
+          <p><b>AIC / BIC。</b> 佢哋唔會直接落場改寫單一陣容入面嘅 β̂。佢係賽後總結評分表，用嚟比較 5 人、8 人、12 人輪換陣容。每多帶一個人，就要扣一筆人頭管理費：AIC 扣 2 分，BIC 更嚴格，扣 ln n 分。最後揀總扣分最少嗰套陣容。</p>
+          <p><b>一句話。</b> 普通 LS 係只求眼前誤差最細。Ridge / Lasso 係設帽逼你改落場比重 β̂。AIC / BIC 係計埋人頭管理費之後，幫你拍板揀邊套陣容最抵用。</p>
         </section>
       </div>
       <div class="foot"><div class="foot-row"><span>Prediction and LASSO</span><span>Page 2 of 2</span></div><div class="guide">Which model will still work on new cases, and how do we check before anyone uses it?</div></div>
