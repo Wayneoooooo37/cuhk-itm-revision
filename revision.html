@@ -860,6 +860,9 @@
           <p class="formula">β̂ = Cov(x, y) / Var(x)
             <span class="where">The OLS slope is the average change in y when x rises by one unit. Its units are the units of y divided by the units of x. α̂ = ȳ − β̂ x̄, so the fitted line passes through (x̄, ȳ).</span>
           </p>
+          <p class="formula">R<sup>2</sup> = SSR / SST = 1 − SSE / SST
+            <span class="where">The portion of the variation of y explained by x. It has no units. For a simple regression with an intercept it lies in [0, 1], and it equals r<sup>2</sup>. SSR is the variation the line follows, SST is the total variation of y, and SSE is the variation left in the residuals.</span>
+          </p>
           <p class="formula">ŷ = α̂ + β̂ x &nbsp;&nbsp;&nbsp; e = y − ŷ
             <span class="where">ŷ is the fitted value. e is the residual. Residuals average to 0, and fitted values average to ȳ.</span>
           </p>
@@ -871,10 +874,10 @@
             <span class="where">SST is total variation. SSR is the variation the line represents. SSE is the residual variation. With an intercept, SST = SSR + SSE.</span>
           </p>
           <p class="formula">R<sup>2</sup> = SSR / SST = 1 − SSE / SST
-            <span class="where">0 ≤ R<sup>2</sup> ≤ 1 for a simple regression with an intercept. Hotels: R<sup>2</sup> ≈ 0.16, so distance accounts for about 16% of the price variation in that sample, not 16% of the price.</span>
+            <span class="where">No units, and 0 ≤ R<sup>2</sup> ≤ 1 for a simple regression with an intercept. Hotels: R<sup>2</sup> ≈ 0.16, so distance accounts for about 16% of the price variation in that sample.</span>
           </p>
           <p class="formula">r<sup>2</sup> = R<sup>2</sup>
-            <span class="where">In a simple regression with an intercept, the square of the correlation equals R<sup>2</sup>. Correlation is unit-free. R<sup>2</sup> is the share of the variation of y that x accounts for.</span>
+            <span class="where">In a simple regression with an intercept, the square of the correlation equals R<sup>2</sup>.</span>
           </p>
           <p class="formula">MSE = SSE / (n − 2) &nbsp;&nbsp;&nbsp; RMSE = √MSE
             <span class="where">RMSE is in the units of y. Hotels: RMSE ≈ $39. The slide’s “MSE = 38.5” is that RMSE scale. SSE / (n − 2) is about 1,500. A higher R<sup>2</sup> does not by itself mean the straight line is the right shape.</span>
