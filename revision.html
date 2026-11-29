@@ -488,7 +488,7 @@
             <button class="concept" data-lesson="4" data-page="117" data-block="l4-curve">Polynomial regression</button> ·
             <button class="concept" data-lesson="4" data-page="117" data-block="l4-curve">Quadratic slope</button> ·
             <button class="concept" data-lesson="4" data-page="131" data-block="l4-curve">Piecewise linear spline</button> ·
-            <button class="concept" data-lesson="4" data-page="130" data-block="l4-curve">Functional-form choice</button>
+            <button class="concept" data-lesson="4" data-page="43" data-block="l4-choose">Functional-form choice</button>
           </p>
         </section>
         <section class="lesson-block">
@@ -812,55 +812,112 @@
     </article>
 
     <article class="sheet" id="sheet-4" data-lesson="4">
-      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 4</span></div>
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 4 · page 1 of 2</span></div>
       <h1>Simple Regression</h1>
       <p class="dek">DOTE 5110 · Lesson 4 · Chapters 7–8</p>
-      <p class="source">Source: Lesson4.pdf.</p>
-      <div class="sheet-body"><div class="cols">
-        <section class="block" id="l4-reg" data-page="7">
-          <h2>1. What a Regression Estimates</h2>
-          <p><b>Target:</b> the conditional mean, E[Y | X] = f(X). Y is the outcome. X is the explanatory variable.</p>
-          <p><b>Uses:</b> description, prediction, or, only with a causal design, a claim about changing X.</p>
-          <p><b>Nonparametric:</b> no global formula. Bin scatters and LOWESS. <b>Parametric:</b> a stated form, such as a line, a log, or a quadratic.</p>
+      <p class="source">Source: Lesson4.pdf. This page is the pattern and the straight line. The next page is a curve that a straight line misses.</p>
+      <div class="sheet-body">
+        <section class="block" id="l4-reg" data-page="8">
+          <h2>1. Nonparametric or a Stated Form</h2>
+          <p>Regression estimates how average y moves with x. The same conditional mean can be drawn with no formula, or with a formula you write down in advance. Description and prediction both use that mean. A claim that changing x would change y still needs a causal design.</p>
+          <p class="formula">E[y | x] = f(x)
+            <span class="where">Nonparametric: no functional form is imposed on f. The data draw the shape.</span>
+          </p>
+          <p>Parametric regression assumes a functional form before the fit.</p>
+          <p class="formula">Linear: f(x) = a + bx</p>
+          <p class="formula">Exponential: f(x) = a x<sup>b</sup></p>
+          <p class="formula">Quadratic: f(x) = a + bx + cx<sup>2</sup>
+            <span class="where">Other prespecified functional forms are allowed. The name of the form is a choice, not a result.</span>
+          </p>
         </section>
         <section class="block" id="l4-smooth" data-page="9">
           <h2>2. Bin Scatter and LOWESS</h2>
-          <p><b>No X:</b> the simplest prediction of Y is the overall mean.</p>
-          <p><b>Bin scatter:</b> split X into bins and plot mean Y against a representative X. More bins show more shape and less stable means. The Vienna two-mile split only compares two group averages.</p>
-          <p><b>LOWESS:</b> a smooth curve with no single global equation. A larger fraction is smoother. Treat the exact weights as a black box in this course.</p>
+          <p>With no x, the simplest prediction of y is the overall mean. Once x is available, these two pictures show the conditional mean without writing f down.</p>
+          <p class="formula">Bin scatter: average y inside each slice of x
+            <span class="where">Partition x, then plot the mean of y in that slice against a representative x. More slices show more shape. Each slice mean is less stable. The Vienna two-mile split only compares two group averages.</span>
+          </p>
+          <p class="formula">LOWESS: locally weighted scatterplot smoothing
+            <span class="where">A smooth curve with no single equation for the whole sample. Nearby points get more weight than distant ones, so the curve can bend where the local cloud bends, instead of forcing one slope on every hotel. A larger fraction of the data in each local fit makes a smoother curve. The exact weights are a black box in this course.</span>
+          </p>
         </section>
         <section class="block" id="l4-ols" data-page="44">
-          <h2>3. The Fitted Line</h2>
-          <p class="eq"><b>Line:</b> E[Y | X] ≈ α + βX. α = E[Y | X = 0]. β is the change in average Y for a one-unit higher X.</p>
-          <p><b>OLS:</b> picks α and β to minimize the sum of squared vertical gaps. Vertical, because X accounts for Y. Squared, so signs do not cancel.</p>
-          <p class="eq"><b>Slope:</b> β̂ = Cov(x, y) / Var(x). <b>Intercept:</b> α̂ = ȳ − β̂ x̄. The line passes through (x̄, ȳ).</p>
-          <p class="eq"><b>Fitted value:</b> ŷ = α̂ + β̂x. <b>Residual:</b> e = y − ŷ. Residuals average to 0. Fitted values average to ȳ.</p>
-          <p><b>Vienna hotels:</b> intercept about $133 at 0 miles, slope about −$14 per mile. A descriptive average in the filtered 3–4 star sample, not a causal price of distance.</p>
+          <h2>3. Coefficients of the Straight Line</h2>
+          <p>Once the form is a straight line, the two coefficients have conditional-mean readings. They describe the fitted average, not a causal effect of moving x.</p>
+          <p class="formula">α = E[y | x = 0]
+            <span class="where">The intercept is the model’s expected value of y when x = 0. That number is meaningful only if x = 0 is a place you care about. In the Vienna hotels it is the fitted price at 0 miles, about $133.</span>
+          </p>
+          <p class="formula">β = E[y | x = x<sub>0</sub> + 1] − E[y | x = x<sub>0</sub>]
+            <span class="where">The slope is the expected change in y associated with a one-unit increase in x. For a straight line this change is the same at every x<sub>0</sub>. Hotel distance: about −$14 per extra mile, inside the filtered 3–4 star sample.</span>
+          </p>
+          <p>OLS chooses α and β to minimize the sum of squared vertical gaps. The gaps are vertical because x is accounting for y. They are squared so positive and negative misses do not cancel.</p>
+          <p class="formula">β̂ = Cov(x, y) / Var(x)
+            <span class="where">α̂ = ȳ − β̂ x̄. The fitted line passes through the point (x̄, ȳ).</span>
+          </p>
+          <p class="formula">ŷ = α̂ + β̂ x &nbsp;&nbsp;&nbsp; e = y − ŷ
+            <span class="where">ŷ is the fitted value. e is the residual. Residuals average to 0, and fitted values average to ȳ.</span>
+          </p>
         </section>
         <section class="block" id="l4-fit" data-page="55">
-          <h2>4. How Much the Line Accounts For</h2>
-          <p class="eq"><b>Sums of squares:</b> SST = Σ(y − ȳ)², SSR = Σ(ŷ − ȳ)², SSE = Σe², and SST = SSR + SSE.</p>
-          <p class="eq"><b>R²:</b> SSR / SST, so 0 ≤ R² ≤ 1. In a simple regression, R² = corr(x, y)².</p>
-          <p class="eq"><b>MSE:</b> SSE / (n − 2). <b>RMSE:</b> √MSE, in the units of Y.</p>
-          <p><b>Hotels:</b> R² ≈ 0.16 and RMSE ≈ $39. The slide’s “MSE = 38.5” is the RMSE scale. SSE / (n − 2) is about 1,500. A higher R² does not by itself make the form right.</p>
+          <h2>4. R²</h2>
+          <p>R² is the portion of the variation of y explained by x. Split the variation of y into the part the line follows and the part left in the residuals.</p>
+          <p class="formula">SST = Σ (y − ȳ)<sup>2</sup> &nbsp;&nbsp; SSR = Σ (ŷ − ȳ)<sup>2</sup> &nbsp;&nbsp; SSE = Σ e<sup>2</sup>
+            <span class="where">SST is total variation. SSR is the variation the line represents. SSE is the residual variation. With an intercept, SST = SSR + SSE.</span>
+          </p>
+          <p class="formula">R<sup>2</sup> = SSR / SST = 1 − SSE / SST
+            <span class="where">0 ≤ R<sup>2</sup> ≤ 1 for a simple regression with an intercept. It also equals the square of the correlation between x and y. Hotels: R<sup>2</sup> ≈ 0.16, so distance accounts for about 16% of the price variation in that sample, not 16% of the price.</span>
+          </p>
+          <p class="formula">MSE = SSE / (n − 2) &nbsp;&nbsp;&nbsp; RMSE = √MSE
+            <span class="where">RMSE is in the units of y. Hotels: RMSE ≈ $39. The slide’s “MSE = 38.5” is that RMSE scale. SSE / (n − 2) is about 1,500. A higher R<sup>2</sup> does not by itself mean the straight line is the right shape.</span>
+          </p>
         </section>
-        <section class="block" id="l4-log" data-page="68">
-          <h2>5. Logs: Read β in the Right Units</h2>
-          <p><b>When to log:</b> a ratio variable, a long right tail, or a multiplicative process. The regression stays linear in the coefficients. Y and X must be positive.</p>
-          <p class="eq"><b>Level-level:</b> β ≈ −14 means about $14 lower price per extra mile. The intercept is average price at 0 miles.</p>
-          <p class="eq"><b>Log-level:</b> β ≈ −0.13 means about 13% lower price per extra mile (100×β; e^β − 1 ≈ −12%). exp(4.84) ≈ $126 at 0 miles.</p>
-          <p class="eq"><b>Level-log:</b> β ≈ −28 means about β/100 ≈ −$0.28 per 1% more distance, not −$28. The intercept is price at 1 mile, because ln(1) = 0.</p>
-          <p class="eq"><b>Log-log:</b> β ≈ −0.25 is an elasticity. A 1% higher distance goes with about 0.25% lower price, not 25% lower.</p>
+      </div>
+      <div class="foot"><div class="foot-row"><span>Simple Regression</span><span>Page 1 of 2</span></div><div class="guide">What average does the line describe, and how much of y does x account for?</div></div>
+    </article>
+
+    <article class="sheet" id="sheet-4b" data-lesson="4">
+      <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 4 · page 2 of 2</span></div>
+      <h1>When the Pattern Is Not a Line</h1>
+      <p class="dek">DOTE 5110 · Lesson 4 · Chapter 8</p>
+      <p class="source">Source: Lesson4.pdf, slides 66–67 and 117–131. A complicated pattern is one a straight line does not represent well.</p>
+      <div class="sheet-body">
+        <section class="block" id="l4-curve" data-page="66">
+          <h2>5. A Straight Line Can Miss the Shape</h2>
+          <p>Life expectancy against GDP per capita rises steeply at low income and then flattens. A single slope cannot follow both parts. The question is whether regression can still represent that curve.</p>
+          <p>Yes. A regression can stay linear in its coefficients and still represent a nonlinear relationship, because the curve is carried by transformed variables. You are still estimating a sum of coefficients times regressors.</p>
+          <p>Three common nonlinear transformations:</p>
+          <p class="formula">Logarithmic: ln y or ln x
+            <span class="where">Polynomial: y on x, x<sup>2</sup>, and, if needed, x<sup>3</sup> or a higher power. Piecewise linear spline: straight segments joined at a knot, with a kink rather than a smooth bend.</span>
+          </p>
+          <p class="formula">Quadratic: E[y | x] = a + bx + cx<sup>2</sup>
+            <span class="where">The slope at a point is b + 2cx. Read b and c together. A cubic can bend again near the edges of the sample, often in a way the business question does not want.</span>
+          </p>
+          <p class="formula">Spline: slope changes from b to b + γ after the knot c
+            <span class="where">The pieces meet, so the fitted mean does not jump. LOWESS is smooth. A spline is allowed to corner. Choose the knot for a substantive reason, not because it flatters R<sup>2</sup>.</span>
+          </p>
         </section>
-        <section class="block" id="l4-curve" data-page="117">
-          <h2>6. Curves, Splines, and the Choice</h2>
-          <p><b>Curved pattern:</b> life expectancy against GDP per capita rises steeply, then flattens. A log of GDP straightens that picture.</p>
-          <p class="eq"><b>Quadratic:</b> E[Y] = α + β1 X + β2 X² has slope β1 + 2 β2 X. Read the two terms together. A cubic can bend implausibly at the edges.</p>
-          <p><b>Piecewise linear spline:</b> joined straight segments with a kink at a knot. LOWESS is smooth. A spline is allowed to corner. The knot needs a substantive reason.</p>
-          <p><b>Choosing a form:</b> meaning, visual fit, residual pattern, a sentence a decision-maker can hear, validation error, stability, and staying inside the observed range of X.</p>
+        <section class="block" id="l4-log" data-page="67">
+          <h2>6. When Is a Natural-Log Transformation Useful?</h2>
+          <p>Take a natural log when the comparison you want is a percentage, or a relative difference that does not depend on the unit. Logs suit ratio data: prices, distances, incomes. They also suit a variable that is skewed with a long right tail, and a process in which factors multiply rather than add. y and x must be positive before you log them.</p>
+          <p>The regression is still linear in the coefficients. Only the reading of β changes with which side is logged.</p>
+          <p class="formula">Level–level: Δy ≈ β Δx
+            <span class="where">Hotels: β ≈ −14 means about $14 lower price per extra mile. The intercept is average price at 0 miles.</span>
+          </p>
+          <p class="formula">Log–level: percent change ≈ 100 × β
+            <span class="where">β ≈ −0.13 means about 13% lower price per extra mile. The exact fitted change is 100(e<sup>β</sup> − 1) ≈ −12%. exp(4.84) ≈ $126 is the fitted price at 0 miles on the log-price scale.</span>
+          </p>
+          <p class="formula">Level–log: Δy ≈ β / 100 for a 1% higher x
+            <span class="where">β ≈ −28 means about −$0.28 per 1% more distance, not −$28. The intercept is the price at 1 mile, because ln 1 = 0.</span>
+          </p>
+          <p class="formula">Log–log: β is an elasticity
+            <span class="where">β ≈ −0.25 means a 1% higher distance goes with about 0.25% lower price, not 25% lower.</span>
+          </p>
         </section>
-      </div></div>
-      <div class="foot"><div class="foot-row"><span>Simple Regression Summary</span><span>Page 1 of 1</span></div><div class="guide">How does the average outcome move with X, and when is a straight line the wrong summary?</div></div>
+        <section class="block" id="l4-choose" data-page="43">
+          <h2>7. How to Choose the Form</h2>
+          <p>Selecting the model is a procedure, not a single score. Start with a nonparametric picture, a bin scatter or LOWESS, so you can see the pattern before any formula is imposed. Then try the parametric forms that could match that picture: a straight line by OLS, a log, or a quadratic. Keep the form whose shape follows the nonparametric curve and whose β you can say in one sentence. Check the residuals, and do not use the line outside the range of x you observed.</p>
+        </section>
+      </div>
+      <div class="foot"><div class="foot-row"><span>Simple Regression</span><span>Page 2 of 2</span></div><div class="guide">How does the average outcome move with X, and when is a straight line the wrong summary?</div></div>
     </article>
 
     <article class="sheet" id="sheet-5" data-lesson="5">
