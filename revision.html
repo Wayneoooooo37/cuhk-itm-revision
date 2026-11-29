@@ -474,6 +474,7 @@
             <button class="concept" data-lesson="4" data-page="44" data-block="l4-ols">Simple linear regression</button> ·
             <button class="concept" data-lesson="4" data-page="44" data-block="l4-ols">Intercept and slope</button> ·
             <button class="concept" data-lesson="4" data-page="45" data-block="l4-ols">OLS</button> ·
+            <button class="concept" data-lesson="4" data-page="45" data-block="l4-ols">Covariance, correlation, and the slope</button> ·
             <button class="concept" data-lesson="4" data-page="46" data-block="l4-ols">Residual</button> ·
             <button class="concept" data-lesson="4" data-page="54" data-block="l4-ols">Fitted value</button> ·
             <button class="concept" data-lesson="4" data-page="55" data-block="l4-fit">SST, SSR, SSE</button> ·
@@ -849,9 +850,15 @@
           <p class="formula">β = E[y | x = x<sub>0</sub> + 1] − E[y | x = x<sub>0</sub>]
             <span class="where">The slope is the expected change in y associated with a one-unit increase in x. For a straight line this change is the same at every x<sub>0</sub>. Hotel distance: about −$14 per extra mile, inside the filtered 3–4 star sample.</span>
           </p>
-          <p>OLS chooses α and β to minimize the sum of squared vertical gaps. The gaps are vertical because x is accounting for y. They are squared so positive and negative misses do not cancel.</p>
+          <p>OLS chooses α and β to minimize the sum of squared vertical gaps. The gaps are vertical because x is accounting for y. They are squared so positive and negative misses do not cancel. Covariance, correlation, and this slope all use the same co-movement. They do not measure the same thing.</p>
+          <p class="formula">Cov(x, y)
+            <span class="where">The sign is the direction: positive when x and y tend to be high together, negative when one is high and the other is low. Covariance has units, the product of the units of x and of y, so a change of units changes the size of the number.</span>
+          </p>
+          <p class="formula">r = Cov(x, y) / ( SD(x) SD(y) )
+            <span class="where">Correlation has no units. It always lies in [−1, 1]. In a simple regression with an intercept, r<sup>2</sup> = R<sup>2</sup>.</span>
+          </p>
           <p class="formula">β̂ = Cov(x, y) / Var(x)
-            <span class="where">α̂ = ȳ − β̂ x̄. The fitted line passes through the point (x̄, ȳ).</span>
+            <span class="where">The OLS slope is the average change in y when x rises by one unit. Its units are the units of y divided by the units of x. α̂ = ȳ − β̂ x̄, so the fitted line passes through (x̄, ȳ).</span>
           </p>
           <p class="formula">ŷ = α̂ + β̂ x &nbsp;&nbsp;&nbsp; e = y − ŷ
             <span class="where">ŷ is the fitted value. e is the residual. Residuals average to 0, and fitted values average to ȳ.</span>
@@ -864,7 +871,10 @@
             <span class="where">SST is total variation. SSR is the variation the line represents. SSE is the residual variation. With an intercept, SST = SSR + SSE.</span>
           </p>
           <p class="formula">R<sup>2</sup> = SSR / SST = 1 − SSE / SST
-            <span class="where">0 ≤ R<sup>2</sup> ≤ 1 for a simple regression with an intercept. It also equals the square of the correlation between x and y. Hotels: R<sup>2</sup> ≈ 0.16, so distance accounts for about 16% of the price variation in that sample, not 16% of the price.</span>
+            <span class="where">0 ≤ R<sup>2</sup> ≤ 1 for a simple regression with an intercept. Hotels: R<sup>2</sup> ≈ 0.16, so distance accounts for about 16% of the price variation in that sample, not 16% of the price.</span>
+          </p>
+          <p class="formula">r<sup>2</sup> = R<sup>2</sup>
+            <span class="where">In a simple regression with an intercept, the square of the correlation equals R<sup>2</sup>. Correlation is unit-free. R<sup>2</sup> is the share of the variation of y that x accounts for.</span>
           </p>
           <p class="formula">MSE = SSE / (n − 2) &nbsp;&nbsp;&nbsp; RMSE = √MSE
             <span class="where">RMSE is in the units of y. Hotels: RMSE ≈ $39. The slide’s “MSE = 38.5” is that RMSE scale. SSE / (n − 2) is about 1,500. A higher R<sup>2</sup> does not by itself mean the straight line is the right shape.</span>
