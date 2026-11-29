@@ -545,6 +545,7 @@
           <h2>7. Causal Analysis and Experiments</h2>
           <p>
             <button class="concept" data-lesson="7" data-page="7" data-block="l7-why">Predictive vs causal question</button> ·
+            <button class="concept" data-lesson="7" data-page="9" data-block="l7-why">Correlation ↛ causality</button> ·
             <button class="concept" data-lesson="7" data-page="13" data-block="l7-po">Treatment and control</button> ·
             <button class="concept" data-lesson="7" data-page="15" data-block="l7-po">Potential outcomes</button> ·
             <button class="concept" data-lesson="7" data-page="16" data-block="l7-po">Counterfactual</button> ·
@@ -1199,8 +1200,11 @@
         <section class="block" id="l7-why" data-page="7">
           <h2>1. A Forecast Is Not a What-if</h2>
           <p><b>Predictive question:</b> who or what is likely to show a high outcome. <b>Causal question:</b> what would happen if we changed one thing.</p>
-          <p><b>Traps:</b> high prices and high sales can sit together because of quality. Hospitals and poor health move together for other reasons. Optimization can also hide a real cause.</p>
-          <p><b>A design is required:</b> randomization, a natural experiment, conditional independence, an instrument, a discontinuity, or another stated strategy.</p>
+          <p class="formula">Correlation ↛ Causality
+            <span class="where">A correlation records that two variables move together. A causal claim still needs a design that isolates the change.</span>
+          </p>
+          <p><b>Price and sales:</b> a high-quality or popular product can have both a higher price and higher sales. <b>Hospital and health:</b> sicker people are more likely to be in hospital, so worse health among patients does not show that the hospital caused the illness. <b>Rooster and sunrise:</b> both follow the day, and the rooster does not cause the sunrise.</p>
+          <p><b>Optimization can hide a real cause.</b> A higher cigarette tax can be met by a black market, so smoking rates barely move. Helmet laws can show little change when careful riders already wear one. A new technology can fail to lift wages if extra workers flood the market. <b>A design is required</b> before the correlation is read as an effect: randomization, a natural experiment, conditional independence, an instrument, a discontinuity, or another stated strategy.</p>
         </section>
         <section class="block" id="l7-po" data-page="15">
           <h2>2. Potential Outcomes</h2>
