@@ -1317,8 +1317,9 @@
           </p>
           <p><b>中文。</b> ATE 係成個總體嘅平均。ATT 係已參與組嘅平均。ATU 係未參與組嘅平均。如果有 p 比例接受咗 treatment，(1 − p) 未接受，成個群體嘅 ATE 就係兩者嘅加權平均。</p>
           <p class="formula">SDO = E[Y | T = 1] − E[Y | T = 0]
-            <span class="where">The simple difference in outcomes is the only gap you can compute from the observed column. It is the treated average minus the untreated average.</span>
+            <span class="where">Simple difference in outcomes. With no counterfactual in the data, this is the gap the analysis can compute directly: the average outcome of the people who actually received the treatment, minus the average outcome of the people who did not.</span>
           </p>
+          <p><b>中文。</b> 喺冇 counterfactual 嘅情況下，數據分析上最直接計到嘅嘢就係 Simple Difference in Outcomes（SDO，簡單組別平均差）。即係將「實際有做嗰班人嘅平均結果」減去「實際冇做嗰班人嘅平均結果」。</p>
           <p class="formula">SDO = ATT + ( E[Y<sup>0</sup> | T = 1] − E[Y<sup>0</sup> | T = 0] )
             <span class="where">The term in parentheses is selection bias: how the two groups would have differed with no treatment. Add and subtract E[Y<sup>0</sup> | T = 1] to split the observed gap into the effect on the treated and that bias.</span>
           </p>
