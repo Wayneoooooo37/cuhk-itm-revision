@@ -66,7 +66,14 @@
     font-size: 13px;
     border-bottom: 1px solid #ddd;
   }
-  #view-concepts, #view-lesson { height: calc(100% - 74px); }
+  #workspace {
+    height: calc(100% - 74px);
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) minmax(420px, 860px);
+    min-height: 0;
+    overflow: hidden;
+  }
+  #view-concepts, #view-lesson { height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
   #view-concepts {
     display: grid;
     place-items: start center;
@@ -74,16 +81,14 @@
     background: var(--desk);
     padding: 18px 12px 28px;
   }
-  #view-lesson {
-    display: grid;
-    grid-template-columns: minmax(280px, 1fr) minmax(420px, 860px);
-    min-height: 0;
-  }
+  #view-lesson { min-height: 0; }
   #view-concepts[hidden], #view-lesson[hidden] { display: none !important; }
   .brand a { color: inherit; text-decoration: none; }
   .brand a:hover { text-decoration: underline; }
   #pdf-pane {
     min-width: 0;
+    min-height: 0;
+    height: 100%;
     background: #e4ebed;
     display: flex;
     flex-direction: column;
@@ -97,7 +102,7 @@
     font-size: 13px;
     font-weight: 700;
   }
-  #slide-wrap { flex: 1; min-height: 0; overflow: auto; background: #2a3338; }
+  #slide-wrap { flex: 1; min-height: 0; overflow: auto; background: #2a3338; display: flex; align-items: center; justify-content: center; }
   #slide-wrap[hidden] { display: none; }
   #slide-canvas { display: block; width: 100%; height: auto; background: #fff; }
   #pdf-missing {
@@ -118,7 +123,9 @@
     cursor: pointer;
   }
   #stage-lesson {
+    height: 100%;
     min-width: 0;
+    min-height: 0;
     overflow: auto;
     background: var(--desk);
     padding: 18px 12px 28px;
@@ -286,7 +293,7 @@
   @media (max-width: 720px) {
     .sheet { padding: 18px 16px 16px; }
     h1 { font-size: 26px; }
-    #view-lesson { grid-template-columns: minmax(0, 1fr); grid-template-rows: 42vh minmax(0, 1fr); }
+    #workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: 42vh minmax(0, 1fr); }
   }
   @media print {
     @page { size: A4 portrait; margin: 14mm 16mm; }
@@ -330,6 +337,12 @@
 </header>
 <div class="hint" id="hint">Click a lesson or a concept. The summary opens here, and the matching slide opens beside it when the lecture file is on this computer.</div>
 
+<div id="workspace">
+<div id="pdf-pane">
+    <div class="pane-label" id="pane-label">Class slides</div>
+    <div id="slide-wrap"><canvas id="slide-canvas"></canvas></div>
+    <p id="pdf-missing" hidden>The class slides are in the course folder on this computer. Choose that folder and they open on the left. They stay on this computer.<br><button type="button" id="pick-slides">Choose course folder</button><input id="slide-files" type="file" webkitdirectory multiple hidden></p>
+  </div>
 <div id="view-concepts">
   <article class="sheet active" id="sheet-concepts" data-lesson="concepts">
     <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lessons 1–8</span></div>
@@ -614,11 +627,6 @@
 </div>
 
 <div id="view-lesson" hidden>
-  <div id="pdf-pane">
-    <div class="pane-label" id="pane-label">Class slides</div>
-    <div id="slide-wrap"><canvas id="slide-canvas"></canvas></div>
-    <p id="pdf-missing" hidden>The class slides are in the course folder on this computer. Choose that folder and they open on the left. They stay on this computer.<br><button type="button" id="pick-slides">Choose course folder</button><input id="slide-files" type="file" accept="application/pdf,.pdf" webkitdirectory multiple hidden></p>
-  </div>
   <div id="stage-lesson">
     <article class="sheet" id="sheet-1" data-lesson="1">
       <div class="mast"><span>DOTE 5110 / EXAM REVIEW</span><span>Lesson 1</span></div>
@@ -1429,6 +1437,7 @@
     </article>
   </div>
 </div>
+</div>
 
 <script src="js/pdf.min.js"></script>
 <script>
@@ -1568,12 +1577,16 @@ async function paintSlide(source, page) {
   const pdfPage = await doc.getPage(Math.min(Math.max(1, page), doc.numPages));
   if (token !== paintToken) return;
   const base = pdfPage.getViewport({ scale: 1 });
-  const cssWidth = Math.max(wrap.clientWidth, 280);
-  const viewport = pdfPage.getViewport({ scale: (cssWidth / base.width) * (window.devicePixelRatio || 1) });
+  const wrapW = Math.max(wrap.clientWidth, 280);
+  const wrapH = Math.max(wrap.clientHeight, 200);
+  const fit = Math.min(wrapW / base.width, wrapH / base.height);
+  const cssWidth = Math.floor(base.width * fit);
+  const cssHeight = Math.floor(base.height * fit);
+  const viewport = pdfPage.getViewport({ scale: fit * Math.min(window.devicePixelRatio || 1, 2) });
   canvas.width = Math.floor(viewport.width);
   canvas.height = Math.floor(viewport.height);
   canvas.style.width = cssWidth + "px";
-  canvas.style.height = Math.floor(cssWidth * base.height / base.width) + "px";
+  canvas.style.height = cssHeight + "px";
   await pdfPage.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
 }
 
@@ -1604,44 +1617,95 @@ function setPdf(lesson, page) {
   });
 }
 
-document.getElementById("pick-slides").addEventListener("click", () => {
-  document.getElementById("slide-files").click();
-});
-
-document.getElementById("slide-files").addEventListener("change", async (event) => {
+async function keepSlides(files) {
   const wanted = new Set(Object.values(PDFS).flatMap((path) => {
     const name = path.split("/").pop();
     return name === "Sample-Question-2025-answered.pdf" ? [name, "Sample Question-2025.pdf"] : [name];
   }));
-  const files = [...event.target.files].filter((file) => wanted.has(file.name));
-  for (const file of files) {
+  const chosen = [...files].filter((file) => wanted.has(file.name));
+  if (!chosen.length) {
+    document.getElementById("pane-label").textContent = "That folder does not contain the lesson PDFs";
+    return;
+  }
+  for (const file of chosen) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     pickedSlides[file.name] = bytes;
     try { await storeSlide(file.name, bytes); } catch (e) {}
   }
   for (const key of Object.keys(slideReady)) delete slideReady[key];
+  for (const key of Object.keys(pdfTasks)) delete pdfTasks[key];
   const lesson = state.tab === "concepts" ? 1 : state.lesson;
-  const page = state.tab === "concepts" ? 1 : state.page;
-  if (state.tab === "concepts") openAt(lesson, page, null, true);
-  else setPdf(lesson, page);
+  const page = state.tab === "concepts" ? 9 : state.page;
+  setPdf(lesson, page);
+}
+
+document.getElementById("pick-slides").addEventListener("click", async () => {
+  if (window.showDirectoryPicker) {
+    try {
+      const dir = await window.showDirectoryPicker();
+      const files = [];
+      for await (const entry of dir.values()) {
+        if (entry.kind === "file") files.push(await entry.getFile());
+      }
+      await keepSlides(files);
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  document.getElementById("slide-files").click();
 });
+
+document.getElementById("slide-files").addEventListener("change", (event) => {
+  keepSlides(event.target.files);
+});
+
+let followUntil = 0;
 
 function highlight(blockId) {
   document.querySelectorAll(".block.on").forEach(el => el.classList.remove("on"));
   if (!blockId) return;
   const block = document.getElementById(blockId);
   if (!block) return;
+  followUntil = Date.now() + 500;
   block.classList.add("on");
   block.scrollIntoView({ block: "nearest" });
 }
 
-function nearestBlock(lesson, page) {
+let followTimer;
+document.getElementById("stage-lesson").addEventListener("scroll", () => {
+  if (Date.now() < followUntil || state.tab === "concepts") return;
+  clearTimeout(followTimer);
+  followTimer = setTimeout(() => {
+    const scroller = document.getElementById("stage-lesson");
+    const line = scroller.getBoundingClientRect().top + 48;
+    const blocks = [...scroller.querySelectorAll(".sheet.active .block")];
+    let best = null;
+    for (const block of blocks) {
+      if (block.getBoundingClientRect().top <= line) best = block;
+    }
+    best = best || blocks[0];
+    if (!best) return;
+    const page = Number(best.dataset.page);
+    if (page === state.page) return;
+    state.page = page;
+    state.block = best.id;
+    document.querySelectorAll(".block.on").forEach(el => el.classList.remove("on"));
+    best.classList.add("on");
+    const title = best.querySelector("h2") ? best.querySelector("h2").textContent : "Slides";
+    loc.textContent = (state.lesson === "paper" ? "Past paper" : "L" + state.lesson) + " · p." + page + " / " + NPAGES[state.lesson];
+    hint.textContent = "Class slides on the left. Showing p." + page + " · " + title + ".";
+    setPdf(state.lesson, page);
+  }, 120);
+});
+
+function blockForPage(lesson, page) {
   const blocks = [...document.querySelectorAll('#stage-lesson [data-lesson="' + lesson + '"] .block')];
   let best = null;
   for (const block of blocks) {
     if (Number(block.dataset.page) <= Number(page)) best = block;
   }
-  return best || blocks[0] || null;
+  return { block: best || blocks[0] || null, matched: !!best };
 }
 
 function showTab(tab) {
@@ -1671,7 +1735,13 @@ function showTab(tab) {
 }
 
 function openAt(lesson, page, blockId, switchTab) {
-  page = Math.max(1, Math.min(NPAGES[lesson], Number(page) || 1));
+  page = Math.max(1, Math.min(NPAGES[lesson] || 1, Number(page) || 1));
+  if (!blockId) {
+    const found = blockForPage(lesson, page);
+    if (found.block && !found.matched) page = Number(found.block.dataset.page);
+    blockId = found.block ? found.block.id : null;
+  }
+  page = Math.max(1, Math.min(NPAGES[lesson] || page, page));
   state.lesson = lesson;
   state.page = page;
   state.block = blockId;
@@ -1688,11 +1758,6 @@ function openAt(lesson, page, blockId, switchTab) {
     });
     document.getElementById("prev").disabled = false;
     document.getElementById("next").disabled = false;
-  }
-  if (!blockId) {
-    const near = nearestBlock(lesson, page);
-    blockId = near ? near.id : null;
-    state.block = blockId;
   }
   highlight(blockId);
   const block = blockId ? document.getElementById(blockId) : null;
@@ -1759,8 +1824,9 @@ window.addEventListener("load", () => {
   markLabels();
   showTab("concepts");
   fitVisible();
+  requestAnimationFrame(() => setPdf(1, 9));
   if (location.protocol === "file:") {
-    hint.textContent = "The slides load only through the local page. Double-click “Open revision.bat” in this folder, and leave the server window open.";
+    hint.textContent = "The slides load only through the local page. Double-click “Open revision.command” in this folder, and leave the server window open.";
   }
 });
 </script>
