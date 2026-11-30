@@ -81,7 +81,11 @@
     background: var(--desk);
     padding: 18px 12px 28px;
   }
-  #view-lesson { min-height: 0; }
+  #view-lesson {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
   #view-concepts[hidden], #view-lesson[hidden] { display: none !important; }
   .brand a { color: inherit; text-decoration: none; }
   .brand a:hover { text-decoration: underline; }
@@ -123,7 +127,8 @@
     cursor: pointer;
   }
   #stage-lesson {
-    height: 100%;
+    flex: 1;
+    height: auto;
     min-width: 0;
     min-height: 0;
     overflow: auto;
@@ -1664,14 +1669,46 @@ document.getElementById("slide-files").addEventListener("change", (event) => {
   keepSlides(event.target.files);
 });
 
+let followUntil = 0;
+
 function highlight(blockId) {
   document.querySelectorAll(".block.on").forEach(el => el.classList.remove("on"));
   if (!blockId) return;
   const block = document.getElementById(blockId);
   if (!block) return;
+  followUntil = Date.now() + 600;
   block.classList.add("on");
   block.scrollIntoView({ block: "nearest" });
 }
+
+let followTimer;
+document.getElementById("stage-lesson").addEventListener("scroll", () => {
+  if (Date.now() < followUntil || state.tab === "concepts" || state.lesson === "paper") return;
+  clearTimeout(followTimer);
+  followTimer = setTimeout(() => {
+    const scroller = document.getElementById("stage-lesson");
+    const line = scroller.getBoundingClientRect().top + 80;
+    const blocks = [...scroller.querySelectorAll(".sheet.active .block")];
+    let best = null;
+    for (const block of blocks) {
+      if (block.getBoundingClientRect().top <= line) best = block;
+      else break;
+    }
+    best = best || blocks[0];
+    if (!best) return;
+    const page = Number(best.dataset.page);
+    if (!page || page === state.page) return;
+    state.page = page;
+    state.block = best.id;
+    document.querySelectorAll(".block.on").forEach(el => el.classList.remove("on"));
+    best.classList.add("on");
+    const title = best.querySelector("h2") ? best.querySelector("h2").textContent : "Slides";
+    loc.textContent = "L" + state.lesson + " · p." + page + " / " + NPAGES[state.lesson];
+    hint.textContent = "One page for this point. Class slide p." + page + " · " + title + ".";
+    setPdf(state.lesson, page);
+    updatePager();
+  }, 80);
+});
 
 function pointPages(lesson) {
   const selector = lesson === "paper"
