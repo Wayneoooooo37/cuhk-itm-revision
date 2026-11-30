@@ -537,6 +537,7 @@
             <button class="concept" data-lesson="6" data-page="65" data-block="l6-flow">Log retransformation</button> ·
             <button class="concept" data-lesson="6" data-page="68" data-block="l6-lasso">LASSO</button> ·
             <button class="concept" data-lesson="6" data-page="40" data-block="l6-rmse">RMSE drop versus AIC and BIC</button> ·
+            <button class="concept" data-lesson="6" data-page="40" data-block="l6-worth">When an extra coefficient is worth it</button> ·
             <button class="concept" data-lesson="6" data-page="68" data-block="l6-remark">Lineup remark</button> ·
             <button class="concept" data-lesson="6" data-page="70" data-block="l6-lasso">Penalty α</button> ·
             <button class="concept" data-lesson="6" data-page="70" data-block="l6-pen">Lasso and Ridge penalties</button> ·
@@ -1206,6 +1207,27 @@
           <p><b>小貼士。</b> 普通線性回歸加 1 個變數，AIC 跌等價於個新變數 |t| &gt; √2 ≈ 1.414。BIC 跌等價於 |t| &gt; √(ln n)。</p>
           <p><b>三把尺。</b> 選模尺：睇 out-of-sample CV RMSE。加完變數如果 CV RMSE 冇跌，或者只跌少少、仲喺最低點加 1 個 SE 嘅範圍內，就唔值，寧願揀簡單模型。業務尺：樓價 RMSE 由 50 萬跌到 49.8 萬，只準咗 2,000，就算 n 大到 AIC 過關，收集同維護成本都未必值。如果某個工程或財務指標 RMSE 跌 3% 已經慳到大筆成本或者避免超標，咁就值。解釋尺：模型要向管理層或客戶講原因，每加一個變數個故事就複雜一分。除非 RMSE 改善夠明顯，或者個變數係個故事需要嘅控制，否則保持精簡。</p>
           <p><b>一句話。</b> 加 1 個參數要過 AIC，RMSE 至少要跌超過大約 1/n。過 BIC 要跌超過大約 ln(n)/(2n)。實戰就睇 CV RMSE 跌幅有冇超出 1-SE 嘅雜訊，同埋慳返嚟嘅誤差喺業務上有冇實際價值。</p>
+        </section>
+        <section class="block" id="l6-worth" data-page="40">
+          <h2>9. Remark: when an extra coefficient is worth adding</h2>
+          <p><b>In-sample R², RMSE, and MSE.</b> These three are scored on the same rows the model was fit to.</p>
+          <p><b>R².</b> Each added variable leaves in-sample R² the same or higher. A column of pure random noise does the same. A rise from 0.72 to 0.73 still needs a check that the rise is large enough to matter, or a switch to adjusted R² or a cross-validated score.</p>
+          <p class="formula">MSE = (1/n) Σ (y<sub>i</sub> − ŷ<sub>i</sub>)<sup>2</sup>
+            <span class="where">Average squared gap between the observed y and the fitted ŷ, on the rows used to fit the model.</span>
+          </p>
+          <p class="formula">RMSE = √MSE
+            <span class="where">The same gap, back in the units of y.</span>
+          </p>
+          <p>On the fitting sample, an extra coefficient usually trims MSE and RMSE only a little, and the model becomes more complex and easier to overfit. A clear drop in the out-of-sample score, CV RMSE or CV MSE from a holdout or from cross-validation, is the sign that the extra coefficient helps prediction.</p>
+          <p><b>AIC and BIC.</b> These already put the gain in fit and the number of extra parameters into one number. k is how many parameters were added. AIC charges 2k. BIC charges ln(n) k.</p>
+          <p><b>AIC falls, or BIC falls.</b> The drop in −2 ln L is larger than that charge, so the coefficient is worth adding.</p>
+          <p><b>AIC rises, or BIC rises.</b> The gain in fit is too small to cover the extra complexity, so leave the coefficient out.</p>
+          <p><b>中文。</b> 樣本內睇 R²、RMSE、MSE：幾時先算真係值得加。</p>
+          <p><b>R²。</b> 每次加多一個變數，樣本內 R² 只會升或者唔變，絕對唔會跌。就算加個完全隨機嘅噪音落去都係咁。所以唔可以因為「R² 由 0.72 升到 0.73」就話值得加系數。要睇個升幅係咪夠大、夠實質，或者改睇有調整、或者用交叉驗證計出嚟嘅指標。</p>
+          <p><b>RMSE 同 MSE。</b> 上面兩條式就係定義。樣本內計嘅話，加系數通常只會令 MSE、RMSE 微微下跌，但會令模型變複雜、容易 overfitting。如果用 out-of-sample 或者 CV 計出嚟嘅 CV RMSE、CV MSE 明顯跌咗，先代表加呢個系數真係幫到預測，先算值得加。</p>
+          <p><b>AIC / BIC。</b> 兩條分數已經將「fit 好咗幾多」同「加咗幾多個參數」擺埋一齊計。k 係新加嘅參數數目。AIC 罰 2k，BIC 罰 ln(n) k。</p>
+          <p><b>加完 AIC 跌，或者 BIC 跌。</b> Fit 嘅改善（−2 ln L 減少）大過新增參數帶嚟嘅懲罰，值得加。</p>
+          <p><b>加完 AIC 升，或者 BIC 升。</b> Fit 改善得太少，唔夠 cover 複雜度代價，唔值得加。</p>
         </section>
       </div>
       <div class="foot"><div class="foot-row"><span>Prediction and LASSO</span><span>Page 2 of 2</span></div><div class="guide">Which model will still work on new cases, and how do we check before anyone uses it?</div></div>
