@@ -1660,44 +1660,48 @@ document.getElementById("slide-files").addEventListener("change", (event) => {
   keepSlides(event.target.files);
 });
 
-let followUntil = 0;
-
 function highlight(blockId) {
   document.querySelectorAll(".block.on").forEach(el => el.classList.remove("on"));
   if (!blockId) return;
   const block = document.getElementById(blockId);
   if (!block) return;
-  followUntil = Date.now() + 500;
   block.classList.add("on");
   block.scrollIntoView({ block: "nearest" });
 }
 
-let followTimer;
-document.getElementById("stage-lesson").addEventListener("scroll", () => {
-  if (Date.now() < followUntil || state.tab === "concepts") return;
-  clearTimeout(followTimer);
-  followTimer = setTimeout(() => {
-    const scroller = document.getElementById("stage-lesson");
-    const line = scroller.getBoundingClientRect().top + 48;
-    const blocks = [...scroller.querySelectorAll(".sheet.active .block")];
-    let best = null;
-    for (const block of blocks) {
-      if (block.getBoundingClientRect().top <= line) best = block;
-    }
-    best = best || blocks[0];
-    if (!best) return;
-    const page = Number(best.dataset.page);
-    if (page === state.page) return;
-    state.page = page;
-    state.block = best.id;
-    document.querySelectorAll(".block.on").forEach(el => el.classList.remove("on"));
-    best.classList.add("on");
-    const title = best.querySelector("h2") ? best.querySelector("h2").textContent : "Slides";
-    loc.textContent = (state.lesson === "paper" ? "Past paper" : "L" + state.lesson) + " · p." + page + " / " + NPAGES[state.lesson];
-    hint.textContent = "Class slides on the left. Showing p." + page + " · " + title + ".";
-    setPdf(state.lesson, page);
-  }, 120);
-});
+function pointPages(lesson) {
+  const selector = lesson === "paper"
+    ? '#stage-lesson [data-lesson="paper"] .qchip, #stage-lesson [data-lesson="paper"] .chapter'
+    : 'button.concept[data-lesson="' + lesson + '"], #stage-lesson [data-lesson="' + lesson + '"] .block';
+  const pages = [...document.querySelectorAll(selector)]
+    .map((el) => Number(el.dataset.page))
+    .filter((n) => n > 0);
+  return [...new Set(pages)].sort((a, b) => a - b);
+}
+
+function updatePager() {
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+  if (state.tab === "concepts") {
+    prev.disabled = true;
+    next.disabled = true;
+    return;
+  }
+  const pages = pointPages(state.lesson);
+  const at = pages.indexOf(state.page);
+  prev.disabled = at <= 0;
+  next.disabled = at < 0 || at >= pages.length - 1;
+}
+
+function stepPoint(dir) {
+  const pages = pointPages(state.lesson);
+  const at = pages.indexOf(state.page);
+  const to = at < 0
+    ? (dir > 0 ? pages.find((p) => p > state.page) : [...pages].reverse().find((p) => p < state.page))
+    : pages[at + dir];
+  if (!to) return;
+  openAt(state.lesson, to, null, false);
+}
 
 function blockForPage(lesson, page) {
   const blocks = [...document.querySelectorAll('#stage-lesson [data-lesson="' + lesson + '"] .block')];
@@ -1736,6 +1740,12 @@ function showTab(tab) {
 
 function openAt(lesson, page, blockId, switchTab) {
   page = Math.max(1, Math.min(NPAGES[lesson] || 1, Number(page) || 1));
+  if (lesson !== "paper") {
+    const pages = pointPages(lesson);
+    if (pages.length && !pages.includes(page)) {
+      page = pages.find((p) => p >= page) || pages[pages.length - 1];
+    }
+  }
   if (!blockId) {
     const found = blockForPage(lesson, page);
     if (found.block && !found.matched) page = Number(found.block.dataset.page);
@@ -1765,8 +1775,9 @@ function openAt(lesson, page, blockId, switchTab) {
   loc.textContent = (lesson === "paper" ? "Past paper" : "L" + lesson) + " · p." + page + " / " + NPAGES[lesson];
   hint.textContent = lesson === "paper"
     ? "Sample question 2025 on the left. Showing p." + page + " of " + NPAGES.paper + "."
-    : "Class slides on the left, Lesson " + lesson + " summary on the right. Showing p." + page + " · " + title + ".";
+    : "One page for this point. Class slide p." + page + " · " + title + ".";
   setPdf(lesson, page);
+  updatePager();
   requestAnimationFrame(fitVisible);
 }
 
@@ -1796,11 +1807,13 @@ document.body.addEventListener("click", (event) => {
 
 document.getElementById("prev").addEventListener("click", () => {
   if (state.tab === "concepts") return;
-  openAt(state.lesson, state.page - 1, null, false);
+  if (state.lesson === "paper") openAt("paper", state.page - 1, null, false);
+  else stepPoint(-1);
 });
 document.getElementById("next").addEventListener("click", () => {
   if (state.tab === "concepts") return;
-  openAt(state.lesson, state.page + 1, null, false);
+  if (state.lesson === "paper") openAt("paper", state.page + 1, null, false);
+  else stepPoint(1);
 });
 
 document.getElementById("print").addEventListener("click", () => {
