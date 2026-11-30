@@ -1321,8 +1321,18 @@
           </p>
           <p><b>中文。</b> 喺冇 counterfactual 嘅情況下，數據分析上最直接計到嘅嘢就係 Simple Difference in Outcomes（SDO，簡單組別平均差）。即係將「實際有做嗰班人嘅平均結果」減去「實際冇做嗰班人嘅平均結果」。</p>
           <p class="formula">SDO = ATT + ( E[Y<sup>0</sup> | T = 1] − E[Y<sup>0</sup> | T = 0] )
-            <span class="where">The term in parentheses is selection bias: how the two groups would have differed with no treatment. Add and subtract E[Y<sup>0</sup> | T = 1] to split the observed gap into the effect on the treated and that bias.</span>
+            <span class="where">The term in parentheses is selection bias. It arises when treated and untreated units differ before treatment: the subjects in the treatment group and the control group are not the same kind of people. Add and subtract E[Y<sup>0</sup> | T = 1] to split the observed gap into the effect on the treated and that difference.</span>
           </p>
+          <p class="formula">No selection bias: &nbsp; SDO = ATT
+            <span class="where">The observed gap is then the effect on the treated.</span>
+          </p>
+          <p class="formula">Same average effect in every group: &nbsp; ATT = ATE = ATU
+            <span class="where">The effect on the treated, the effect on the untreated, and the effect for the whole group are the same number.</span>
+          </p>
+          <p class="formula">SDO = ATT = ATE = ATU
+            <span class="where">Both steps together. No selection bias, and the same average effect in every group, so the observed gap equals every one of those averages.</span>
+          </p>
+          <p><b>中文。</b> Selection bias 係 treatment 同 control 嘅人喺做 treatment 之前已經唔同，即係兩組嘅對象本身有分別。冇 selection bias 時，SDO 已經夠用，SDO = ATT。如果各組嘅平均效應都一樣，ATT = ATE = ATU。兩樣一齊成立，就係 SDO = ATT = ATE = ATU。</p>
           <p>In the four-row table the individual effects are −1, 0, +1, and −1, so ATE = −0.25, ATT = 0, and ATU = −0.5. The observed means are 7.5 and 5.5, so SDO = 2 and the selection bias is 2. Use these formulas. The slide swaps the ATE and the ATU.</p>
         </section>
       </div>
