@@ -106,9 +106,9 @@
     font-size: 13px;
     font-weight: 700;
   }
-  #slide-wrap { flex: 1; min-height: 0; overflow: auto; background: #2a3338; display: flex; align-items: center; justify-content: center; }
+  #slide-wrap { flex: 1; min-height: 0; overflow: auto; background: #2a3338; }
   #slide-wrap[hidden] { display: none; }
-  #slide-canvas { display: block; width: 100%; height: auto; background: #fff; }
+  #slide-canvas { display: block; margin: 0 auto; background: #fff; }
   #pdf-missing {
     margin: 16px;
     color: #3d4c55;
@@ -1586,16 +1586,14 @@ async function paintSlide(source, page) {
   const pdfPage = await doc.getPage(Math.min(Math.max(1, page), doc.numPages));
   if (token !== paintToken) return;
   const base = pdfPage.getViewport({ scale: 1 });
-  const wrapW = Math.max(wrap.clientWidth, 280);
-  const wrapH = Math.max(wrap.clientHeight, 200);
-  const fit = Math.min(wrapW / base.width, wrapH / base.height);
-  const cssWidth = Math.floor(base.width * fit);
-  const cssHeight = Math.floor(base.height * fit);
-  const viewport = pdfPage.getViewport({ scale: fit * Math.min(window.devicePixelRatio || 1, 2) });
+  const cssWidth = Math.max(wrap.clientWidth, 280);
+  const scale = cssWidth / base.width;
+  const viewport = pdfPage.getViewport({ scale: scale * Math.min(window.devicePixelRatio || 1, 2) });
   canvas.width = Math.floor(viewport.width);
   canvas.height = Math.floor(viewport.height);
   canvas.style.width = cssWidth + "px";
-  canvas.style.height = cssHeight + "px";
+  canvas.style.height = Math.floor(base.height * scale) + "px";
+  wrap.scrollTop = 0;
   await pdfPage.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
 }
 
@@ -1856,6 +1854,22 @@ document.getElementById("next").addEventListener("click", () => {
   if (state.lesson === "paper") openAt("paper", state.page + 1, null, false);
   else stepPoint(1);
 });
+
+let wheelLock = 0;
+document.getElementById("slide-wrap").addEventListener("wheel", (event) => {
+  const wrap = event.currentTarget;
+  const max = wrap.scrollHeight - wrap.clientHeight;
+  const atTop = wrap.scrollTop <= 0;
+  const atBottom = max <= 1 || wrap.scrollTop >= max - 1;
+  const down = event.deltaY > 0;
+  if ((down && !atBottom) || (!down && !atTop)) return;
+  if (!state.lesson) return;
+  event.preventDefault();
+  if (Date.now() < wheelLock) return;
+  wheelLock = Date.now() + 380;
+  if (state.lesson === "paper") openAt("paper", state.page + (down ? 1 : -1), null, false);
+  else stepPoint(down ? 1 : -1);
+}, { passive: false });
 
 document.getElementById("print").addEventListener("click", () => {
   document.querySelectorAll(".print-me").forEach(el => el.classList.remove("print-me"));
