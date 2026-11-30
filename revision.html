@@ -1300,12 +1300,22 @@
           <p><b>中文。</b> ATE = E[ITE<sub>i</sub>] = E[Y<sub>i1</sub> − Y<sub>i0</sub>] = E[Y<sub>i1</sub>] − E[Y<sub>i0</sub>]。E[·] 係期望值，可以理解做群體平均。E[Y<sub>i1</sub> − Y<sub>i0</sub>] 係將每一個單位 i 嘅潛在效應加埋求平均。期望值係線性嘅，所以「個別相差嘅平均」等於「成個群體都接受 treatment 嘅平均」減「成個群體都處於 control 嘅平均」。</p>
           <p>就算 ATE 係一個群體平均數，佢依然用 Potential Outcomes（Y<sub>i1</sub> 同 Y<sub>i0</sub>）定義。現實估計一樣要靠合適嘅辨識策略，例如 RCT、控制干擾變數、IV、RDD，而唔係直接將觀察到嘅組別平均相減。</p>
           <p>ATE = 0 唔等於個 treatment 對每個人都完全冇效，因為有 heterogeneity。一部分人有正效應，例如新系統令某啲團隊效率升 +10。另一部分人有負效應，例如另一啲團隊唔適應，效率跌 −10。加埋平均之後互相抵銷，ATE 就變 0。單睇一個 ATE 有時會溝淡真實情況。如果懷疑唔同群組反應唔同，就要再睇分組效應，或者加 interaction term。</p>
-          <p class="formula">ATT = E[Y<sup>1</sup> | T = 1] − E[Y<sup>0</sup> | T = 1]
-            <span class="where">The effect on those who received the action. The second term is their counterfactual, which is not in the data.</span>
+          <p class="formula">ATT = E[Y<sub>i1</sub> | T<sub>i</sub> = 1] − E[Y<sub>i0</sub> | T<sub>i</sub> = 1]
+            <span class="where">Average treatment effect on the treated. Among units that actually received the treatment, their average outcome with the treatment minus the average they would have had without it.</span>
           </p>
-          <p class="formula">ATU = E[Y<sup>1</sup> | T = 0] − E[Y<sup>0</sup> | T = 0]
-            <span class="where">The effect those who did not receive the action would have had. The first term is their counterfactual.</span>
+          <p><b>Counterfactual.</b> E[Y<sub>i1</sub> | T<sub>i</sub> = 1] is observed: it is the treated group’s average. E[Y<sub>i0</sub> | T<sub>i</sub> = 1] is the counterfactual: what that same group would have averaged if they had not been treated.</p>
+          <p><b>When ATT is the target.</b> A grant or a training course is already running, and the question is how much it changed the outcome for the people who actually took part.</p>
+          <p><b>中文。</b> ATT 係「實際有接受 treatment（T<sub>i</sub> = 1）」嗰班人入面，佢哋接受 treatment 嘅平均結果，減去佢哋如果當初冇接受 treatment 嘅平均結果。E[Y<sub>i1</sub> | T<sub>i</sub> = 1] 有得觀察。E[Y<sub>i0</sub> | T<sub>i</sub> = 1] 係 counterfactual，即係 treated 組如果冇做過個 treatment，原本會點。最關心 ATT 嘅時候，係評估一個已經推出嘅資助計劃或者培訓課程，對真正參加咗嗰班人帶嚟幾多實際效益。</p>
+          <p class="formula">ATU = E[Y<sub>i1</sub> | T<sub>i</sub> = 0] − E[Y<sub>i0</sub> | T<sub>i</sub> = 0]
+            <span class="where">Average treatment effect on the untreated. Among units that did not receive the treatment, the average they would have had if treated minus the average they have now.</span>
           </p>
+          <p><b>Counterfactual.</b> E[Y<sub>i0</sub> | T<sub>i</sub> = 0] is observed: it is the untreated group’s average. E[Y<sub>i1</sub> | T<sub>i</sub> = 0] is the counterfactual: what that group would average if they were brought into the treatment.</p>
+          <p><b>When ATU is the target.</b> A policy is about to be extended, and the question is how much the people who are not yet covered would gain, on average, if they were covered.</p>
+          <p><b>中文。</b> ATU 係「目前未接受 treatment（T<sub>i</sub> = 0）」嗰班人入面，假設佢哋都接受 treatment 嘅平均結果，減去佢哋維持現狀嘅平均結果。E[Y<sub>i0</sub> | T<sub>i</sub> = 0] 有得觀察。E[Y<sub>i1</sub> | T<sub>i</sub> = 0] 係 counterfactual，即係 untreated 組如果第日都納入個 treatment，會點。最關心 ATU 嘅時候，係想擴大推行某項措施，想知道而家未用緊嗰班人如果將來都用，平均會得益幾多。</p>
+          <p class="formula">ATE = p · ATT + (1 − p) · ATU
+            <span class="where">p = Pr(T<sub>i</sub> = 1) is the share of the group that received the treatment. ATE is the average for the whole group. ATT is the average for those who took part. ATU is the average for those who did not. The whole-group average is the weighted average of those two.</span>
+          </p>
+          <p><b>中文。</b> ATE 係成個總體嘅平均。ATT 係已參與組嘅平均。ATU 係未參與組嘅平均。如果有 p 比例接受咗 treatment，(1 − p) 未接受，成個群體嘅 ATE 就係兩者嘅加權平均。</p>
           <p class="formula">SDO = E[Y | T = 1] − E[Y | T = 0]
             <span class="where">The simple difference in outcomes is the only gap you can compute from the observed column. It is the treated average minus the untreated average.</span>
           </p>
