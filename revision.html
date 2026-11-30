@@ -1166,8 +1166,12 @@
           </p>
           <p><b>Cross-validated penalty:</b> choose α on the training folds, then score the untouched test sample. Fit the scaler on the training rows only.</p>
           <p class="formula">x′ = ( x − x̄ ) / SD(x)
-            <span class="where">Standardization. After this, x′ has mean 0 and SD 1. Without it, a variable can win the penalty contest because of its units.</span>
+            <span class="where">Standardization, done before LASSO. Each explanatory variable then has mean 0 and SD 1. Fit the mean and the SD on the training rows only.</span>
           </p>
+          <p class="formula">λ Σ<sub>j=1</sub><sup>p</sup> |β<sub>j</sub>|
+            <span class="where">One λ penalizes every slope. That is the reason to standardize. If the x’s keep different units, the same λ is an unfair penalty, and changing a column’s scale changes which coefficients survive.</span>
+          </p>
+          <p><b>中文。</b> 玩 LASSO 之前要將解釋變數 X 做 Standardization，通常令每個 X<sub>j</sub> 變做 mean = 0、SD = 1。核心原因只有一個：LASSO 條 Penalty λ Σ |β<sub>j</sub>| 係用同一個 λ 去罰所有系數 β<sub>j</sub>。如果唔統一各個 X 嘅量綱（單位），懲罰就會極唔公平，結果會隨住單位亂變。投影片寫呢頂帽做 α。</p>
           <p>On the Airbnb example, OLS Model 7 has a cross-validated RMSE of about 39.4. A tuned LASSO cuts a few hundred candidates to about 70 and lowers RMSE to about 38. When external validity is doubtful, prefer the simpler model. LASSO is a prediction tool, not a causal one.</p>
         </section>
         <section class="block" id="l6-pen" data-page="70">
