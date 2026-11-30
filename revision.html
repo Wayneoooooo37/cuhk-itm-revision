@@ -97,7 +97,9 @@
     font-size: 13px;
     font-weight: 700;
   }
-  #deck { flex: 1; width: 100%; border: 0; background: #e4ebed; }
+  #slide-wrap { flex: 1; min-height: 0; overflow: auto; background: #2a3338; }
+  #slide-wrap[hidden] { display: none; }
+  #slide-canvas { display: block; width: 100%; height: auto; background: #fff; }
   #pdf-missing {
     margin: 16px;
     color: #3d4c55;
@@ -602,7 +604,7 @@
 <div id="view-lesson" hidden>
   <div id="pdf-pane">
     <div class="pane-label" id="pane-label">Class slides</div>
-    <iframe id="deck" title="Class slides"></iframe>
+    <div id="slide-wrap"><canvas id="slide-canvas"></canvas></div>
     <p id="pdf-missing" hidden>The lecture file is on your computer, and this address cannot open it. Double-click “Open revision.command” in the notes folder, then use the local page. The class slides then open on the left.</p>
   </div>
   <div id="stage-lesson">
@@ -1378,7 +1380,9 @@
   </div>
 </div>
 
+<script src="js/pdf.min.js"></script>
 <script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = "js/pdf.worker.min.js";
 const PDFS = {
   1: "../Lesson1.pdf",
   2: "../Lesson2(1).pdf",
@@ -1392,7 +1396,6 @@ const PDFS = {
 };
 const NPAGES = {1:104, 2:172, 3:84, 4:137, 5:93, 6:138, 7:63, 8:137, paper:20};
 const state = { tab: "concepts", lesson: 1, page: 1, block: null };
-const deck = document.getElementById("deck");
 const loc = document.getElementById("loc");
 const hint = document.getElementById("hint");
 
@@ -1447,27 +1450,53 @@ async function resolveSlide(lesson) {
   return null;
 }
 
+const pdfTasks = {};
+let paintToken = 0;
+
+async function paintSlide(path, page) {
+  const token = ++paintToken;
+  const wrap = document.getElementById("slide-wrap");
+  const canvas = document.getElementById("slide-canvas");
+  if (!pdfTasks[path]) pdfTasks[path] = pdfjsLib.getDocument(path).promise;
+  const doc = await pdfTasks[path];
+  if (token !== paintToken) return;
+  const pdfPage = await doc.getPage(Math.min(Math.max(1, page), doc.numPages));
+  if (token !== paintToken) return;
+  const base = pdfPage.getViewport({ scale: 1 });
+  const cssWidth = Math.max(wrap.clientWidth, 280);
+  const viewport = pdfPage.getViewport({ scale: (cssWidth / base.width) * (window.devicePixelRatio || 1) });
+  canvas.width = Math.floor(viewport.width);
+  canvas.height = Math.floor(viewport.height);
+  canvas.style.width = cssWidth + "px";
+  canvas.style.height = Math.floor(cssWidth * base.height / base.width) + "px";
+  await pdfPage.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+}
+
 function setPdf(lesson, page) {
   const token = lesson + ":" + page + ":" + Date.now();
-  deck.dataset.token = token;
-  resolveSlide(lesson).then((path) => {
-    if (deck.dataset.token !== token) return;
+  const wrap = document.getElementById("slide-wrap");
+  wrap.dataset.token = token;
+  resolveSlide(lesson).then(async (path) => {
+    if (wrap.dataset.token !== token) return;
     const missing = document.getElementById("pdf-missing");
     const paneName = lesson === "paper" ? "Past paper" : "Class slides · Lesson " + lesson;
     if (!path) {
-      deck.hidden = true;
+      wrap.hidden = true;
       missing.hidden = false;
       document.getElementById("pane-label").textContent = paneName;
       return;
     }
-    missing.hidden = true;
-    deck.hidden = false;
     const file = path.replace(/[^/]+$/, encodeURIComponent);
     document.getElementById("pane-label").textContent = paneName + " · p." + page;
-    deck.src = "about:blank";
-    setTimeout(() => {
-      if (deck.dataset.token === token) deck.src = file + "#page=" + page + "&view=FitH";
-    }, 40);
+    try {
+      await paintSlide(file, page);
+      if (wrap.dataset.token !== token) return;
+      missing.hidden = true;
+      wrap.hidden = false;
+    } catch (e) {
+      wrap.hidden = true;
+      missing.hidden = false;
+    }
   });
 }
 
