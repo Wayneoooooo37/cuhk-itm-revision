@@ -539,6 +539,7 @@
             <button class="concept" data-lesson="6" data-page="40" data-block="l6-rmse">RMSE drop versus AIC and BIC</button> ·
             <button class="concept" data-lesson="6" data-page="68" data-block="l6-remark">Lineup remark</button> ·
             <button class="concept" data-lesson="6" data-page="70" data-block="l6-lasso">Penalty α</button> ·
+            <button class="concept" data-lesson="6" data-page="70" data-block="l6-pen">Lasso and Ridge penalties</button> ·
             <button class="concept" data-lesson="6" data-page="71" data-block="l6-lasso">Standardization</button> ·
             <button class="concept" data-lesson="6" data-page="122" data-block="l6-lasso">Cross-validated penalty</button>
           </p>
@@ -1149,6 +1150,23 @@
             <span class="where">Standardization. After this, x′ has mean 0 and SD 1. Without it, a variable can win the penalty contest because of its units.</span>
           </p>
           <p>On the Airbnb example, OLS Model 7 has a cross-validated RMSE of about 39.4. A tuned LASSO cuts a few hundred candidates to about 70 and lowers RMSE to about 38. When external validity is doubtful, prefer the simpler model. LASSO is a prediction tool, not a causal one.</p>
+        </section>
+        <section class="block" id="l6-pen" data-page="70">
+          <h2>Lasso and Ridge penalties</h2>
+          <p>The slides write the cap as α. The same cap is often called λ. Lasso uses the absolute sum. Ridge uses the squared sum. The intercept is left out of both penalties.</p>
+          <p class="formula">Lasso (L1): λ Σ |β<sub>j</sub>|
+            <span class="where">When λ is large enough, a weak or useless slope can land on exactly 0. That variable drops out, so the model is sparser. If several x’s are highly correlated, Lasso tends to keep one and set the others to 0. Use it when many variables are likely useless and you want selection and a simpler model.</span>
+          </p>
+          <p class="formula">Ridge (L2): λ Σ β<sub>j</sub><sup>2</sup>
+            <span class="where">Slopes shrink toward 0 and the variables stay in the equation. They reach 0 only as λ goes to infinity. Correlated x’s are shrunk together, so the effect is shared and the fit is more stable. Use it when most variables have a small contribution, or the x’s are highly collinear and you want less variance.</span>
+          </p>
+          <p><b>中文。</b> 投影片寫個帽做 α，同一頂帽好多時叫 λ。截距唔入懲罰。</p>
+          <p class="formula">絕對值總和（Lasso）：λ Σ |β<sub>j</sub>|
+            <span class="where">λ 夠大時，弱或者無用嘅變數系數可以變做 0，自動剔走，模型較稀疏。幾個變數高度相關時，傾向留低其中 1 個，其餘撳做 0。覺得好多變數其實冇用、想做變數篩選同簡化模型，就用呢個。</span>
+          </p>
+          <p class="formula">平方總和（Ridge）：λ Σ β<sub>j</sub><sup>2</sup>
+            <span class="where">系數只會縮細、向 0 靠近，變數通常全部留喺條式度。除非 λ 去到無限大，否則唔會變 0。高度相關嘅變數會一齊縮細，影響攤分，估計較穩。覺得大部分變數都有少少貢獻，或者 X 之間高度共線、想穩陣減 variance，就用呢個。</span>
+          </p>
         </section>
         <section class="block" id="l6-remark" data-page="68">
           <h2>7. Remark: one lineup, three jobs</h2>
