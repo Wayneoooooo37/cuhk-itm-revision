@@ -1290,9 +1290,16 @@
         </section>
         <section class="block" id="l7-ate" data-page="26">
           <h2>3. ATE, ATT, ATU, and the Naive Gap</h2>
-          <p class="formula">ATE = E[Y<sup>1</sup> − Y<sup>0</sup>] = E[Y<sup>1</sup>] − E[Y<sup>0</sup>]
-            <span class="where">The average treatment effect is the average individual effect if the action were applied to everyone. It can be near zero because positive and negative effects cancel.</span>
+          <p class="formula">ATE = E[ITE<sub>i</sub>] = E[Y<sub>i1</sub> − Y<sub>i0</sub>] = E[Y<sub>i1</sub>] − E[Y<sub>i0</sub>]
+            <span class="where">E[·] is the expectation, the average over the group. Y<sub>i1</sub> is unit i’s outcome if treated. Y<sub>i0</sub> is the same unit’s outcome if not treated.</span>
           </p>
+          <p><b>E[Y<sub>i1</sub> − Y<sub>i0</sub>].</b> Average each unit’s own potential effect.</p>
+          <p><b>E[Y<sub>i1</sub>] − E[Y<sub>i0</sub>].</b> Expectation is linear, so the average of the individual differences equals the average if the whole group were treated minus the average if the whole group were in control.</p>
+          <p><b>Still a potential-outcome average.</b> ATE is defined from Y<sub>i1</sub> and Y<sub>i0</sub>, which are not both observed. Estimating it needs a design that identifies them: a randomized trial, controls for confounders, an instrument, a regression discontinuity, or another stated strategy. Subtracting the observed group averages is not that estimate.</p>
+          <p><b>ATE = 0.</b> A zero average does not mean the treatment does nothing for every person. Effects can differ across units. One group can gain 10. Another can lose 10 because the change does not fit. Those cancel, and the average is 0. One ATE can wash that pattern out. If groups may respond differently, estimate the effect within groups, or add an interaction.</p>
+          <p><b>中文。</b> ATE = E[ITE<sub>i</sub>] = E[Y<sub>i1</sub> − Y<sub>i0</sub>] = E[Y<sub>i1</sub>] − E[Y<sub>i0</sub>]。E[·] 係期望值，可以理解做群體平均。E[Y<sub>i1</sub> − Y<sub>i0</sub>] 係將每一個單位 i 嘅潛在效應加埋求平均。期望值係線性嘅，所以「個別相差嘅平均」等於「成個群體都接受 treatment 嘅平均」減「成個群體都處於 control 嘅平均」。</p>
+          <p>就算 ATE 係一個群體平均數，佢依然用 Potential Outcomes（Y<sub>i1</sub> 同 Y<sub>i0</sub>）定義。現實估計一樣要靠合適嘅辨識策略，例如 RCT、控制干擾變數、IV、RDD，而唔係直接將觀察到嘅組別平均相減。</p>
+          <p>ATE = 0 唔等於個 treatment 對每個人都完全冇效，因為有 heterogeneity。一部分人有正效應，例如新系統令某啲團隊效率升 +10。另一部分人有負效應，例如另一啲團隊唔適應，效率跌 −10。加埋平均之後互相抵銷，ATE 就變 0。單睇一個 ATE 有時會溝淡真實情況。如果懷疑唔同群組反應唔同，就要再睇分組效應，或者加 interaction term。</p>
           <p class="formula">ATT = E[Y<sup>1</sup> | T = 1] − E[Y<sup>0</sup> | T = 1]
             <span class="where">The effect on those who received the action. The second term is their counterfactual, which is not in the data.</span>
           </p>
