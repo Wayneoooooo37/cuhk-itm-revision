@@ -367,11 +367,14 @@ const WEEKS = [
         item(W.w6, 14, "Slides 14–15 are the picture of a new point and its neighbours. The arithmetic is on slide 16."),
         item(W.w6, 16, "New point (0.0500, 0.2500). Neighbour A is class Z and very close. B and C are class Y and farther. <b>Unweighted:</b> Y wins, 2 votes to 1. <b>Weighted</b> by 1/distance: weight(Z) ≈ 227.63 and weight(Y) ≈ 36.58, so Z wins and the estimated P(Z) is about 86.2%.")
       ]},
-      { h: "5. Choosing k, and more than two classes", items: [
-        item(W.w6, 17, "A small k can overfit, because one noisy neighbour can decide the label. A large k smooths local structure away. Try a range of k on validation or cross-validation. An odd k avoids a tie when votes are unweighted."),
-        item(W.w6, 18, "For several classes, assign the class with the most votes among the k neighbours. The share of neighbours in each class is the probability estimate.")
+      { h: "5. Choosing k", items: [
+        item(W.w6, 17, "A small k can overfit, because one noisy neighbour can decide the label. A large k smooths local structure away. Try a range of k on validation or cross-validation. An odd k avoids a tie when votes are unweighted.")
       ]},
-      { h: "6. Customer X, and what KNN costs", items: [
+      { h: "6. Two outputs: a class, and a probability", items: [
+        item(W.w6, 18, "<b>Class prediction.</b> After the K nearest neighbours are found, count the votes for each class and assign the new point to the class with the most votes."),
+        item(W.w6, 18, "<b>Probability estimates.</b> The same K neighbours also give a probability. The proportion of those neighbours in each class is the estimated probability of that class. KNN does this for two classes and for more than two.")
+      ]},
+      { h: "7. Customer X, and what KNN costs", items: [
         item(W.w6, 19, "With k = 5, three of the five nearest historical customers made no booking. Estimated P(Y = 1 | X) = 3/5 = 60%. The majority vote predicts no booking in the next 60 days."),
         item(W.w6, 20, "<b>Advantage:</b> simple, and it assumes no particular formula for the boundary. <b>Disadvantage:</b> almost all the work happens when a new row arrives. Brute-force search grows with rows times features, and in a high dimension the distances become less informative.")
       ]}
