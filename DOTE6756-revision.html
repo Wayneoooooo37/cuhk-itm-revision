@@ -350,8 +350,7 @@ const WEEKS = [
     sub: "Classification, the ECU churn task, distance, and the vote.",
     foot: "DOTE6756 · K-nearest neighbour · Page 1 of 1",
     blocks: [
-      { h: "1. Classification, and a one-line recap of penalties", items: [
-        item(W.w6, 4, "<b>Elastic net</b> mixes the two penalties: <span class=\"f\">SSE + α[(1 − λ) Σ βⱼ² + λ Σ |βⱼ|]</span>. Use it when predictors move together and you want both shrinkage and selection. Ridge still suits “most features matter”. LASSO still suits “many features are irrelevant” (slides 2–4)."),
+      { h: "1. Classification", items: [
         item(W.w6, 6, "<b>Classification</b> is supervised learning with a categorical target: a good or bad mortgage, disease or no disease, a threat or an ordinary payment. A <b>lazy</b> learner stores the training rows and does not build a model first. KNN is lazy. An <b>eager</b> learner builds a model first: logistic regression, trees, neural nets.")
       ]},
       { h: "2. The ECU question the algorithm has to answer", items: [
