@@ -328,8 +328,11 @@ const WEEKS = [
         item(W.w5, 19, "Fit each candidate on training, keep the lowest validation RMSE, and score it once on the test set.")
       ]},
       { h: "6. How a penalty controls complexity", items: [
-        item(W.w5, 21, "<b>Ridge</b> minimises <span class=\"f\">SSE + α Σ βⱼ²</span>, not the intercept. α = 0 is ordinary least squares. A larger α shrinks coefficients toward zero, not exactly to zero. Prefer it when most features contribute."),
-        item(W.w5, 22, "<b>LASSO</b> minimises <span class=\"f\">SSE + α Σ |βⱼ|</span>. A larger α can set coefficients exactly to zero. Prefer it when many features are irrelevant."),
+        item(W.w5, 21, "<b>Ridge</b> minimises <span class=\"f\">SSE + α Σ βⱼ²</span>, not the intercept. α = 0 is ordinary least squares. Increasing α penalises the model more and reduces the size of the coefficients without eliminating them."),
+        item(W.w5, 22, "<b>LASSO</b> minimises <span class=\"f\">SSE + α Σ |βⱼ|</span>. α = 0 is ordinary least squares. A larger α puts more weight on the penalty, encourages smaller coefficients, and can set some exactly to zero."),
+        item(W.w5, 23, "<b>Similarity: shrinkage.</b> Both penalise large coefficient magnitudes, and increasing α strengthens that penalty."),
+        item(W.w5, 23, "<b>Difference.</b> LASSO can shrink coefficients to exactly zero. Ridge reduces them until they are very close to zero, but not necessarily to zero."),
+        item(W.w5, 23, "<b>Which to use.</b> LASSO when the data have many irrelevant or redundant features. Ridge when most features are relevant and contribute to the prediction."),
         item(W.w5, 20, "<b>Training RMSE rises.</b> With no penalty, weights can chase every training point, including noise, so training RMSE is low. A penalty holds the weights down. The fit is flatter and sits farther from noisy points, so training RMSE rises, and so does bias."),
         item(W.w5, 20, "<b>Variance falls.</b> Variance is how far the fit jumps when the training sample changes. Unpenalised weights can swing, for example from +50 to −20. Shrunk weights cannot jump on a little noise, so a new sample gives a steadier prediction."),
         item(W.w5, 20, "<b>Test error</b> = Bias² + Variance + irreducible noise. Training RMSE tracks how closely the model memorises the training rows, and it usually rises after a penalty. Test RMSE tracks Bias² + Variance. When the fall in variance exceeds the rise in Bias², test RMSE falls (slide 20).")
