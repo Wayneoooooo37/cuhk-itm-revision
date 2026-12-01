@@ -119,8 +119,8 @@
     padding: 12px 14px 6px;
     background: #f8fafc;
   }
+  .span-all { column-span: all; }
   .sheet h2 {
-    background: #500778;
     color: #fff;
     font-size: 11pt;
     line-height: 1.25;
@@ -333,6 +333,9 @@ const WEEKS = [
         item(W.w5, 20, "<b>Training RMSE rises.</b> With no penalty, weights can chase every training point, including noise, so training RMSE is low. A penalty holds the weights down. The fit is flatter and sits farther from noisy points, so training RMSE rises, and so does bias."),
         item(W.w5, 20, "<b>Variance falls.</b> Variance is how far the fit jumps when the training sample changes. Unpenalised weights can swing, for example from +50 to −20. Shrunk weights cannot jump on a little noise, so a new sample gives a steadier prediction."),
         item(W.w5, 20, "<b>Test error</b> = Bias² + Variance + irreducible noise. Training RMSE tracks how closely the model memorises the training rows, and it usually rises after a penalty. Test RMSE tracks Bias² + Variance. When the fall in variance exceeds the rise in Bias², test RMSE falls (slide 20).")
+      ]},
+      { h: "7. Reading training RMSE against test RMSE", items: [
+        item(W.w5, 20, "A slightly higher <b>training RMSE</b> is accepted in order to <b>reduce variance</b>: the fit is less sensitive to noise and to which sample was drawn. Test RMSE, and cross-validation RMSE, can then be lower and more stable.")
       ]}
     ]
   },
@@ -502,6 +505,7 @@ function render(week) {
   const sheet = document.getElementById("sheet");
   const parts = [];
   const matrix = "<div class=\"hit\" role=\"button\" tabindex=\"0\" data-file=\"" + W.w4 + "\" data-page=\"44\"><table><tr><th></th><th>Predicted negative (0)</th><th>Predicted positive (1)</th></tr><tr><th>Actual negative (0)</th><td>True negative</td><td>False positive, Type I</td></tr><tr><th>Actual positive (1)</th><td>False negative, Type II</td><td>True positive</td></tr></table></div>";
+  const rmseTable = "<div class=\"hit span-all\" role=\"button\" tabindex=\"0\" data-file=\"" + W.w5 + "\" data-page=\"14\"><table><tr><th>Situation</th><th>Training RMSE</th><th>Test RMSE</th><th>Reading</th><th>What to do</th></tr><tr><th>Good fit</th><td>Low</td><td>Low, a little above training</td><td>Healthy. It generalises.</td><td>The model learned the pattern rather than the noise. Use it, or tune it lightly.</td></tr><tr><th>Overfitting</th><td>Very low</td><td>Much higher</td><td>It memorised the training rows.</td><td>Too complex, or too many variables. Drop variables, strengthen Ridge or LASSO, use a shallower tree, or raise k in KNN.</td></tr><tr><th>Underfitting</th><td>High</td><td>High, and close to training</td><td>Too simple to learn the pattern.</td><td>Too few features, or the penalty is too strong. Add useful features, ease the penalty, or use a more flexible model.</td></tr><tr><th>Test below training</th><td>Higher</td><td>Lower</td><td>Unusual. Luck, or a limit on training.</td><td>The test rows may be easier, or training used a strong penalty or dropout. Check with cross-validation. Do not treat this as the usual case.</td></tr></table></div>";
   parts.push("<header class=\"banner\"><h1>" + week.title + "</h1><p>" + week.sub + "</p></header><div class=\"cols\">");
   week.blocks.forEach(function (block) {
     parts.push("<h2>" + block.h + "</h2>");
@@ -513,6 +517,7 @@ function render(week) {
       const button = "<button type=\"button\" class=\"hit\" data-file=\"" + it.file + "\" data-page=\"" + it.page + "\">" + it.html + "</button>";
       parts.push(chip ? "<div class=\"row\">" + button + chip + "</div>" : button);
     });
+    if (week.id === "w5" && block.h.indexOf("7.") === 0) parts.push(rmseTable);
   });
   parts.push("</div><footer class=\"sheet-foot\"><span>" + week.foot.replace(" · Page 1 of 1", "") + "</span></footer>");
   sheet.innerHTML = parts.join("");
