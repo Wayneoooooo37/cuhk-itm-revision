@@ -301,32 +301,33 @@ const WEEKS = [
     foot: "DOTE6756 · Linear regression · Page 1 of 1",
     blocks: [
       { h: "1. The wine model", items: [
-        item(W.w5, 4, "Ashenfelter predicts Bordeaux auction prices without tasting. The outcome is the 1990–91 auction price, standing in for quality. The inputs are age and weather: average growing-season temperature, harvest rain, and winter rain (slides 2–4). The data table is on slide 5."),
-        item(W.w5, 6, "<b>One input:</b> <span class=\"f\">yᵢ = β₀ + β₁xᵢ + εᵢ</span>. Here y is log price and x is temperature. β₀ is the fitted log price at 0°C. β₁ is the change in fitted log price per 1°C. After fitting, <span class=\"f\">ŷᵢ = β̂₀ + β̂₁xᵢ</span>.")
+        item(W.w5, 4, "Ashenfelter predicts Bordeaux prices from age and weather (growing-season temperature, harvest rain, winter rain), not by tasting. Outcome: 1990–91 auction price. Data table: slide 5 (slides 2–4)."),
+        item(W.w5, 6, "<b>One input:</b> <span class=\"f\">yᵢ = β₀ + β₁xᵢ + εᵢ</span>. y is log price, x is temperature. β₀ is the fitted log price at 0°C; β₁ is the change per 1°C. Fitted line: <span class=\"f\">ŷᵢ = β̂₀ + β̂₁xᵢ</span>.")
       ]},
-      { h: "2. How the line is fitted, and how it is scored", items: [
-        item(W.w5, 7, "Choose coefficients to minimise the <b>sum of squared errors</b>, also called the residual sum of squares: <span class=\"f\">SSE = Σ(yᵢ − ŷᵢ)²</span>."),
-        item(W.w5, 8, "<b>MAE</b> = (1/n) Σ |yᵢ − ŷᵢ|, in the outcome’s units. <b>MSE</b> = SSE/n, so large misses count more. <b>RMSE</b> = √(SSE/n), back in the outcome’s units."),
-        item(W.w5, 9, "<b>R²</b> = 1 − SSE/SST. SST is the squared error of predicting the mean for every row. R² = 0 means no gain on that baseline, R² = 1 is a perfect fit, and a negative R² is worse than the mean. Compare models with RMSE, and read MAE and R² beside it (slide 10).")
+      { h: "2. SST, SSR, SSE, and R²", items: [
+        item(W.w5, 7, "Fit by minimising <b>SSE</b> (sum of squared errors), also RSS: <span class=\"f\">SSE = Σ(yᵢ − ŷᵢ)²</span>, the gap from each actual value to the line."),
+        item(W.w5, 9, "<b>SST = SSR + SSE.</b> <b>SST</b> = Σ(yᵢ − ȳ)², total gap from the mean. <b>SSR</b> (also ESS) = Σ(ŷᵢ − ȳ)², the part the line explains. SSE is the leftover. A closer fit raises SSR’s share and shrinks SSE."),
+        item(W.w5, 9, "<b>R²</b> = SSR/SST = 1 − SSE/SST. Closer to 1 means more variation explained. 0 is no gain on the mean, 1 is a perfect fit, and a negative R² is worse than the mean."),
+        item(W.w5, 8, "<b>MAE</b> = (1/n) Σ|yᵢ − ŷᵢ|. <b>MSE</b> = SSE/n. <b>RMSE</b> = √(SSE/n). Compare models with RMSE; read MAE and R² beside it (slide 10).")
       ]},
-      { h: "3. Several predictors, and new rows", items: [
-        item(W.w5, 12, "<b>Multiple regression:</b> <span class=\"f\">yᵢ = β₀ + β₁xᵢ₁ + … + βₖxᵢₖ + εᵢ</span>. Further candidates include harvest rain, winter rain, age in 1990, and the population of France (slide 11)."),
-        item(W.w5, 13, "Training R² climbs and then stalls: AGST 0.44; plus harvest rain 0.71; plus age 0.79; plus winter rain 0.83; plus population still 0.83."),
-        item(W.w5, 14, "Fit on the training rows. Choose predictors and the penalty with validation data or cross-validation. Report RMSE, MAE, and optionally R² once on an untouched test set. A higher training R² does not establish better performance on new rows.")
+      { h: "3. Covariance, correlation, and R²", items: [
+        item(W.w5, 6, "<b>Cov(X, Y)</b> = 1/(n−1) Σ(xᵢ − x̄)(yᵢ − ȳ), or divide by n. Same-direction or opposite movement, but with units and no limit: m·HKD, and centimetres multiply it by 100. <b>Pearson r</b> = Cov/(sₓ sᵧ) cancels the units and lies in [−1, +1]. With one predictor and an intercept, <b>R² = r²</b>."),
       ]},
-      { h: "4. Curves, interactions, and too many inputs", items: [
-        item(W.w5, 15, "<b>Interaction:</b> <span class=\"f\">y = β₀ + β₁x₁ + β₂x₂ + β₃x₁x₂ + ε</span>. The slope of x₁ is then β₁ + β₃x₂, so it is no longer constant. <b>Polynomials:</b> <span class=\"f\">y = β₀ + β₁x + β₂x² + β₃x³ + … + ε</span> are still fitted by least squares."),
-        item(W.w5, 16, "<b>High dimension:</b> very many features, sometimes more features than rows. A high training R² can still be overfitting. The model looks strong on the rows used to build it and weak on rows it has not seen.")
+      { h: "4. Several predictors, and new rows", items: [
+        item(W.w5, 12, "<b>Multiple regression:</b> <span class=\"f\">yᵢ = β₀ + β₁xᵢ₁ + … + βₖxᵢₖ + εᵢ</span>. Also harvest rain, winter rain, age in 1990, and the population of France (slide 11)."),
+        item(W.w5, 13, "Training R²: AGST 0.44; plus harvest rain 0.71; plus age 0.79; plus winter rain 0.83; plus population still 0.83."),
+        item(W.w5, 14, "Fit on training. Choose predictors and the penalty on validation. Score the chosen model once on the test set. A higher training R² is not evidence on new rows.")
       ]},
-      { h: "5. Controlling which predictors stay", items: [
-        item(W.w5, 17, "<b>Best subset</b> fits all 2ᵖ combinations. <b>Forward</b> starts empty and adds one predictor at a time, so it can miss a group that works only together. <b>Backward</b> starts full and removes one at a time; the full model can be slow or unstable."),
-        item(W.w5, 18, "Forward example: add study hours, then the better of sleep and nutrition, then test the last variable. Backward: start with all three, drop the one whose removal cuts validation RMSE the most, and stop when no removal helps."),
-        item(W.w5, 19, "Fit each candidate on the training data, compare RMSE on the same validation data, keep the subset with the lowest validation RMSE, and evaluate that chosen model once on the test set.")
+      { h: "5. Curves, interactions, and which predictors stay", items: [
+        item(W.w5, 15, "<b>Interaction:</b> <span class=\"f\">y = β₀ + β₁x₁ + β₂x₂ + β₃x₁x₂ + ε</span>, so the slope of x₁ is β₁ + β₃x₂. <b>Polynomials</b> <span class=\"f\">y = β₀ + β₁x + β₂x² + … + ε</span> are still least squares. <b>High dimension:</b> many features, sometimes more than rows, can still overfit (slide 16)."),
+        item(W.w5, 17, "<b>Best subset</b> tries all 2ᵖ models. <b>Forward</b> adds one at a time and can miss a group that only works together. <b>Backward</b> starts full; that full model can be slow or unstable."),
+        item(W.w5, 19, "Fit each candidate on training, keep the lowest validation RMSE, and score it once on the test set (slide 18).")
       ]},
-      { h: "6. Ridge and LASSO", items: [
-        item(W.w5, 21, "<b>Ridge</b> minimises <span class=\"f\">SSE + α Σ βⱼ²</span>. The penalty is the squared size of the coefficients, excluding the intercept in the usual statement of the sum over predictors. α = 0 is ordinary least squares. A larger α shrinks coefficients toward zero without setting them exactly to zero."),
-        item(W.w5, 22, "<b>LASSO</b> minimises <span class=\"f\">SSE + α Σ |βⱼ|</span>. A larger α can set some coefficients exactly to zero, so it also selects variables."),
-        item(W.w5, 23, "Both shrink large coefficients, and a larger α strengthens that shrinkage. Prefer LASSO when many features are irrelevant or redundant. Prefer Ridge when most features contribute. The shrinkage adds bias on the training data in exchange for lower variance (slide 20).")
+      { h: "6. How a penalty controls complexity", items: [
+        item(W.w5, 21, "<b>Ridge</b> minimises <span class=\"f\">SSE + α Σ βⱼ²</span>, not the intercept. α = 0 is ordinary least squares. A larger α shrinks coefficients toward zero, not exactly to zero. Prefer it when most features contribute."),
+        item(W.w5, 22, "<b>LASSO</b> minimises <span class=\"f\">SSE + α Σ |βⱼ|</span>. A larger α can set coefficients exactly to zero. Prefer it when many features are irrelevant."),
+        item(W.w5, 20, "<b>Training RMSE rises, variance falls.</b> With no penalty, weights chase every training point, including noise, so training RMSE is low, and a new sample can swing a weight from +50 to −20. A penalty holds weights down: the fit is flatter and farther from noisy points, so training RMSE and bias rise, while a new sample predicts more steadily."),
+        item(W.w5, 20, "<b>Test error</b> = Bias² + Variance + irreducible noise. Training RMSE tracks how closely the model memorises the training rows. Test RMSE tracks Bias² + Variance. When variance falls by more than Bias² rises, test RMSE falls (slide 20).")
       ]}
     ]
   },
