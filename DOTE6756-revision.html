@@ -404,9 +404,10 @@ const WEEKS = [
     sub: "File W7-1. Log-odds, a cutoff, and the same ECU customer.",
     foot: "DOTE6756 · Logistic regression · Page 1 of 1",
     blocks: [
-      { h: "1. What changes relative to a straight-line regression", items: [
-        item(W.w71, 6, "Linear regression predicts a continuous Y. Logistic regression predicts which class a new row belongs to. The inputs may be categorical, continuous, or both. The class may be binary or one of several."),
-        item(W.w71, 7, "<b>Two steps.</b> First estimate p = P(Y = 1 | X). Then apply a cutoff. At 0.5, predict class 1 when p is at least 0.5.")
+      { h: "1. Logistic regression versus linear regression", items: [
+        item(W.w71, 6, "<b>Linear regression.</b> The inputs may be categorical, continuous, or a mixture of the two. The aim is the value of a <b>continuous</b> Y for a new record, such as a price."),
+        item(W.w71, 6, "<b>Logistic regression.</b> The inputs may be the same mixture. The aim is which class a new observation belongs to, and that class is <b>discrete</b>: one of two classes, or one of several. A mortgage that is good or bad, disease or no disease, and a threat or an ordinary payment are binary. More than two labels is the multiple-class case."),
+        item(W.w71, 7, "<b>Two steps.</b> First estimate the probability of the class, p = P(Y = 1 | X). Then apply a cutoff. At 0.5, predict class 1 when p is at least 0.5, and class 0 otherwise.")
       ]},
       { h: "2. Odds, logit, and the probability curve", items: [
         item(W.w71, 9, "A linear score β₀ + β₁X₁ + … is not guaranteed to fall between 0 and 1, so it is not used as the probability. <b>Odds</b> = p / (1 − p), which are positive. The <b>logit</b> is log(p / (1 − p)), and that is what the model treats as linear in the inputs."),
