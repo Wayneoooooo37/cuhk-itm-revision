@@ -359,7 +359,8 @@ const WEEKS = [
         item(W.w6, 11, "One row is a customer on a prediction date. Inputs: days since the last booking, booking count, and volume over the previous 10 weeks. Y = 1 if there is no booking in the next 60 days, and Y = 1 is the event to catch. Estimate P(Y = 1 | X). Customer X is 45 days, 2 bookings, and 8 m³. Recency alone cannot separate the look-alike customers on slide 10.")
       ]},
       { h: "3. The algorithm and the distance", items: [
-        item(W.w6, 12, "<b>Steps:</b> choose k; measure the distance from the new row to every training row; keep the k nearest; assign the majority class; repeat on the validation rows; then score the accuracy."),
+        item(W.w6, 12, "<b>K-nearest neighbour</b> finds the K closest training points to a new point, then assigns that point the label of the majority class among those neighbours."),
+        item(W.w6, 12, "<b>Steps.</b> (1) Choose K, the number of nearest neighbours used for the prediction. (2) Calculate the distance from the new point to every training point. (3) Select the K nearest. (4) Assign the majority class to the new point. (5) Repeat steps 2 to 4 for every point in the validation data. (6) Evaluate the accuracy."),
         item(W.w6, 13, "<b>Euclidean distance</b> between (x₁,…,xₚ) and (u₁,…,uₚ) is the square root of Σ(xⱼ − uⱼ)². Standardise first, using the training mean and the training standard deviation, so a large-range feature does not dominate.")
       ]},
       { h: "4. A majority vote and a distance-weighted vote can disagree", items: [
