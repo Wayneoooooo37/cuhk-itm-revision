@@ -348,7 +348,7 @@ const WEEKS = [
     tab: "W6 KNN",
     file: W.w6,
     title: "Week 6 · K-nearest neighbour",
-    sub: "Classification, the ECU churn task, distance, and the vote.",
+    sub: "Classification, the ECU churn task, distance, the vote, and a Kwai retention example.",
     foot: "DOTE6756 · K-nearest neighbour · Page 1 of 1",
     blocks: [
       { h: "1. Classification", items: [
@@ -377,6 +377,22 @@ const WEEKS = [
       { h: "7. Customer X, and what KNN costs", items: [
         item(W.w6, 19, "With k = 5, three of the five nearest historical customers made no booking. Estimated P(Y = 1 | X) = 3/5 = 60%. The majority vote predicts no booking in the next 60 days."),
         item(W.w6, 20, "<b>Advantage:</b> simple, and it assumes no particular formula for the boundary. <b>Disadvantage:</b> almost all the work happens when a new row arrives. Brute-force search grows with rows times features, and in a high dimension the distances become less informative.")
+      ]},
+      { h: "8. Worked example: who stays active on Kwai", items: [
+        item(W.w6, 11, "The notebook asks whether 28 days of viewing and commenting can predict activity in a later 7-day window. That window is days t+28 through t+34, about a month after the input period ends. <b>Retained (1)</b> means active in that window. Inactive (0) does not mean the user has left for good. There are 2,000 users, one row each. The seven inputs are minutes on hot/discover video, follow video, follow live, nearby video, nearby live, and the comment area, plus the count of comments. <b>user_id is not an input.</b> Retained is the positive class, so precision, recall, and F1 below are about retained users."),
+        item(W.w6, 17, "Split once, before exploring: <b>1,600 training users (80%)</b> and <b>400 test users (20%)</b>. Stratifying keeps roughly the same retained/inactive mix in both sets. It does not force the classes to be 50/50. Five-fold cross-validation stays inside the 1,600: each round fits on 1,280 and scores 320. The 400 test users never enter those rounds. A random split of users estimates performance on similar users. Forecasting a later calendar period would need dates and a time-based split.")
+      ]},
+      { h: "9. Why distance needs a training-only scale", items: [
+        item(W.w6, 13, "Squared Euclidean distance adds up squared gaps. A 10-minute gap contributes 100. A gap of 1 comment contributes 1. The larger number is the unit, not evidence that minutes matter more. <b>Standardise</b> with <span class=\"f\">(value − training mean) / training SD</span>. A viewing time of 150, with training mean 100 and SD 50, becomes 1. The retention label is not scaled."),
+        item(W.w6, 13, "Put the scaler and KNN in one pipeline, in that order. <b>Uniform weights</b> give every neighbour one vote. <b>p = 2</b> is Euclidean distance. Each cross-validation round learns the mean and SD from its own 1,280 fitting users and applies those values to its 320 held-out users. It does not learn the scale from all 1,600 before the search. After k is chosen, refit on all 1,600. The test rows are passed in their original units. The saved training scaler transforms them. Do not scale the test rows in a separate step.")
+      ]},
+      { h: "10. Choosing k against a majority rule", items: [
+        item(W.w6, 17, "The training set has <b>1,069 retained and 531 inactive</b> users. A majority rule predicts retained for everyone. Its accuracy is about 1,069 / 1,600 = <b>66.8%</b>. It never flags an inactive user. For the retained class, recall is 1 and precision is the retained share, so <span class=\"f\">F1 ≈ 2 × 0.668 / (1 + 0.668) = 0.80</span>. F1 does not use true negatives, so a high retained F1 can coexist with finding no inactive users. Accuracy and the confusion matrix are the check."),
+        item(W.w6, 17, "Candidates are k = 1, 3, 5, 7, 11, 15, 21, 31, 51, 71, and 101. Each k gets five retained-class F1 scores, one per fold. <b>Keep the k with the highest average.</b> A larger k is not automatically better. Here <b>k = 101</b> wins, mean CV F1 <b>0.8061</b>, against <b>0.7690 for k = 5</b>. k = 5 sits below the 0.80 majority-rule reference. The selected score is only a little above that reference. 101 is best for this split, not a universal answer. <b>Do not change k after seeing the test set.</b>")
+      ]},
+      { h: "11. What the held-out users showed", items: [
+        item(W.w6, 18, "With equal votes, <b>P(retained)</b> is the fraction of the k neighbours whose label is 1. Three retained neighbours out of five give probability 0.6 and the label retained. The selected model uses <b>101 neighbours</b>, not 5. On the 400 test users, KNN F1 is <b>0.8013</b> and the majority rule is <b>0.8006</b>, a gap of about 0.0007. Accuracy is <b>69.25% versus 66.75%</b>, which is 10 extra correct predictions out of 400."),
+        item(W.w6, 18, "The test confusion matrix, with inactive as the negative class, is <b>TN 29, FP 104, FN 19, TP 248</b>. Retained precision = 248 / (248 + 104) = <b>0.7045</b>. Retained recall = 248 / (248 + 19) = <b>0.9288</b>. F1 = 496 / 619 = <b>0.8013</b>. Accuracy = (248 + 29) / 400 = <b>0.6925</b>. The model still calls 104 of the 133 inactive users retained. The high recall of retained users is paired with weak detection of inactivity. The gain over “everyone stays” is modest, and the predictions do not say what causes a user to stay.")
       ]}
     ]
   },
