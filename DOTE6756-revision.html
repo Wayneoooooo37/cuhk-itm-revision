@@ -193,7 +193,8 @@
     .sheet { width: auto; border: 0; }
     .banner, .sheet h2, th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .banner h1 { font-size: 16pt; }
-    .cols { column-count: 2; }
+    .cols { column-count: 2; column-fill: auto; height: auto; }
+    .sheet, .cols, .banner { break-inside: auto; page-break-inside: auto; }
     button.hit, .hit { background: transparent !important; font-size: 12pt; line-height: 1.22; }
     .sheet h2 { font-size: 11pt; }
   }
@@ -305,13 +306,15 @@ const WEEKS = [
         item(W.w5, 6, "<b>One input:</b> <span class=\"f\">yᵢ = β₀ + β₁xᵢ + εᵢ</span>. y is log price, x is temperature. β₀ is the fitted log price at 0°C; β₁ is the change per 1°C. Fitted line: <span class=\"f\">ŷᵢ = β̂₀ + β̂₁xᵢ</span>.")
       ]},
       { h: "2. SST, SSR, SSE, and R²", items: [
-        item(W.w5, 7, "Fit by minimising <b>SSE</b> (sum of squared errors), also RSS: <span class=\"f\">SSE = Σ(yᵢ − ŷᵢ)²</span>, the gap from each actual value to the line."),
-        item(W.w5, 9, "<b>SST = SSR + SSE.</b> <b>SST</b> = Σ(yᵢ − ȳ)², total gap from the mean. <b>SSR</b> (also ESS) = Σ(ŷᵢ − ȳ)², the part the line explains. SSE is the leftover. A closer fit raises SSR’s share and shrinks SSE."),
-        item(W.w5, 9, "<b>R²</b> = SSR/SST = 1 − SSE/SST. Closer to 1 means more variation explained. 0 is no gain on the mean, 1 is a perfect fit, and a negative R² is worse than the mean."),
-        item(W.w5, 8, "<b>MAE</b> = (1/n) Σ|yᵢ − ŷᵢ|. <b>MSE</b> = SSE/n. <b>RMSE</b> = √(SSE/n). Compare models with RMSE; read MAE and R² beside it (slide 10).")
+        item(W.w5, 7, "Fit by minimising <b>SSE</b> (sum of squared errors), also called RSS: <span class=\"f\">SSE = Σ(yᵢ − ŷᵢ)²</span>. That is the gap from each actual value to the fitted line."),
+        item(W.w5, 9, "<b>SST = SSR + SSE.</b> <b>SST</b> = Σ(yᵢ − ȳ)² is the total gap from the mean, the error of predicting the mean for every row. <b>SSR</b> (also ESS) = Σ(ŷᵢ − ȳ)² is the gap from the fitted values to the mean, the variation the line explains. <b>SSE</b> is the variation the line does not explain."),
+        item(W.w5, 9, "A closer fit raises SSR’s share of SST and shrinks SSE. <b>R²</b> = SSR/SST = 1 − SSE/SST. Closer to 1 means more of the variation is explained. R² = 0 is no gain on the mean, R² = 1 is a perfect fit, and a negative R² is worse than the mean."),
+        item(W.w5, 8, "<b>MAE</b> = (1/n) Σ|yᵢ − ŷᵢ|, in the outcome’s units. <b>MSE</b> = SSE/n, so large misses count more. <b>RMSE</b> = √(SSE/n), back in the outcome’s units. Compare models with RMSE, and read MAE and R² beside it (slide 10).")
       ]},
       { h: "3. Covariance, correlation, and R²", items: [
-        item(W.w5, 6, "<b>Cov(X, Y)</b> = 1/(n−1) Σ(xᵢ − x̄)(yᵢ − ȳ), or divide by n. Same-direction or opposite movement, but with units and no limit: m·HKD, and centimetres multiply it by 100. <b>Pearson r</b> = Cov/(sₓ sᵧ) cancels the units and lies in [−1, +1]. With one predictor and an intercept, <b>R² = r²</b>."),
+        item(W.w5, 6, "<b>Cov(X, Y)</b> = 1/(n−1) Σ(xᵢ − x̄)(yᵢ − ȳ), or divide by n. It records whether the two variables move together or in opposite directions. It keeps units and has no fixed range: metres times HKD, and measuring X in centimetres multiplies the number by 100."),
+        item(W.w5, 6, "<b>Pearson r</b> = Cov(X, Y)/(sₓ sᵧ). Dividing by the two standard deviations cancels the units and places r between −1 and +1."),
+        item(W.w5, 6, "In a one-predictor line with an intercept, <b>R² = r²</b>. The chain is covariance (direction, still in the original units), then r (standardised), then R² (the share of variation explained, usually computed as 1 − SSE/SST).")
       ]},
       { h: "4. Several predictors, and new rows", items: [
         item(W.w5, 12, "<b>Multiple regression:</b> <span class=\"f\">yᵢ = β₀ + β₁xᵢ₁ + … + βₖxᵢₖ + εᵢ</span>. Also harvest rain, winter rain, age in 1990, and the population of France (slide 11)."),
@@ -321,13 +324,15 @@ const WEEKS = [
       { h: "5. Curves, interactions, and which predictors stay", items: [
         item(W.w5, 15, "<b>Interaction:</b> <span class=\"f\">y = β₀ + β₁x₁ + β₂x₂ + β₃x₁x₂ + ε</span>, so the slope of x₁ is β₁ + β₃x₂. <b>Polynomials</b> <span class=\"f\">y = β₀ + β₁x + β₂x² + … + ε</span> are still least squares. <b>High dimension:</b> many features, sometimes more than rows, can still overfit (slide 16)."),
         item(W.w5, 17, "<b>Best subset</b> tries all 2ᵖ models. <b>Forward</b> adds one at a time and can miss a group that only works together. <b>Backward</b> starts full; that full model can be slow or unstable."),
-        item(W.w5, 19, "Fit each candidate on training, keep the lowest validation RMSE, and score it once on the test set (slide 18).")
+        item(W.w5, 18, "Forward example: add study hours, then the better of sleep and nutrition, then test the last variable. Backward: start with all three, drop the one whose removal cuts validation RMSE the most, and stop when no removal helps."),
+        item(W.w5, 19, "Fit each candidate on training, keep the lowest validation RMSE, and score it once on the test set.")
       ]},
       { h: "6. How a penalty controls complexity", items: [
         item(W.w5, 21, "<b>Ridge</b> minimises <span class=\"f\">SSE + α Σ βⱼ²</span>, not the intercept. α = 0 is ordinary least squares. A larger α shrinks coefficients toward zero, not exactly to zero. Prefer it when most features contribute."),
         item(W.w5, 22, "<b>LASSO</b> minimises <span class=\"f\">SSE + α Σ |βⱼ|</span>. A larger α can set coefficients exactly to zero. Prefer it when many features are irrelevant."),
-        item(W.w5, 20, "<b>Training RMSE rises, variance falls.</b> With no penalty, weights chase every training point, including noise, so training RMSE is low, and a new sample can swing a weight from +50 to −20. A penalty holds weights down: the fit is flatter and farther from noisy points, so training RMSE and bias rise, while a new sample predicts more steadily."),
-        item(W.w5, 20, "<b>Test error</b> = Bias² + Variance + irreducible noise. Training RMSE tracks how closely the model memorises the training rows. Test RMSE tracks Bias² + Variance. When variance falls by more than Bias² rises, test RMSE falls (slide 20).")
+        item(W.w5, 20, "<b>Training RMSE rises.</b> With no penalty, weights can chase every training point, including noise, so training RMSE is low. A penalty holds the weights down. The fit is flatter and sits farther from noisy points, so training RMSE rises, and so does bias."),
+        item(W.w5, 20, "<b>Variance falls.</b> Variance is how far the fit jumps when the training sample changes. Unpenalised weights can swing, for example from +50 to −20. Shrunk weights cannot jump on a little noise, so a new sample gives a steadier prediction."),
+        item(W.w5, 20, "<b>Test error</b> = Bias² + Variance + irreducible noise. Training RMSE tracks how closely the model memorises the training rows, and it usually rises after a penalty. Test RMSE tracks Bias² + Variance. When the fall in variance exceeds the rise in Bias², test RMSE falls (slide 20).")
       ]}
     ]
   },
@@ -509,7 +514,7 @@ function render(week) {
       parts.push(chip ? "<div class=\"row\">" + button + chip + "</div>" : button);
     });
   });
-  parts.push("</div><footer class=\"sheet-foot\"><span>" + week.foot.replace(" · Page 1 of 1", "") + "</span><span>Page 1 of 1</span></footer>");
+  parts.push("</div><footer class=\"sheet-foot\"><span>" + week.foot.replace(" · Page 1 of 1", "") + "</span></footer>");
   sheet.innerHTML = parts.join("");
 }
 
