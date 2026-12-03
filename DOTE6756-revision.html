@@ -119,7 +119,18 @@
     padding: 12px 14px 6px;
     background: #f8fafc;
   }
-  .span-all { column-span: all; }
+  .span-all { column-span: all; break-inside: auto; }
+  .formula {
+    display: block;
+    margin: 8px 0;
+    padding: 8px 10px;
+    background: #f3eef6;
+    border-left: 3px solid #500778;
+    font-family: "Cambria Math", Cambria, "Times New Roman", serif;
+    font-size: 16px;
+    line-height: 1.55;
+    text-align: center;
+  }
   .sheet h2 {
     background: #500778;
     color: #fff;
@@ -252,7 +263,11 @@ const W = {
   paper: "Sample_question.pdf"
 };
 
-function item(file, page, html) { return { file, page, html }; }
+function item(file, page, html, extra) {
+  const row = { file: file, page: page, html: html };
+  if (extra && typeof extra === "object") Object.assign(row, extra);
+  return row;
+}
 
 const WEEKS = [
   {
@@ -441,8 +456,9 @@ const WEEKS = [
     blocks: [
       { h: "1. One tree", items: [
         item(W.w72, 5, "A tree predicts a class or a number from labelled rows. Depth is the longest root-to-leaf path; the walk-or-bus example has depth 2. The same rules are boxes in the feature space (slides 3–6)."),
-        item(W.w72, 11, "Split a numeric feature at a threshold and repeat inside each child. <b>Gini</b> = 1 − Σ pᵢ². <b>Entropy</b> = −Σ pᵢ log₂ pᵢ. A pure node scores 0. Choose the lower weighted child impurity, (nL/n)GL + (nR/n)GR. In the example, 0.2995 beats 0.4737 (slides 8–12)."),
+        item(W.w72, 11, "Split a numeric feature at a threshold and repeat inside each child. <b>Gini</b> = 1 − Σ pᵢ². <b>Entropy</b> = −Σ pᵢ log₂ pᵢ. A pure node scores 0. Choose the lower weighted child impurity, (nL/n)GL + (nR/n)GR. In the lecture example, 0.2995 beats Candidate A’s 0.4737 (slides 8–12)."),
         item(W.w72, 12, "<b>Weighted child impurity.</b> A parent has n rows. One cut makes a left child with n<sub>L</sub> rows and a right child with n<sub>R</sub> rows, and n = n<sub>L</sub> + n<sub>R</sub>. G<sub>L</sub> and G<sub>R</sub> are the Gini of each child. K is the number of classes. Buy versus not buy is K = 2, and the most mixed node has Gini 1 − 1/K. <span class=\"f\">Weighted child impurity = (n<sub>L</sub>/n) G<sub>L</sub> + (n<sub>R</sub>/n) G<sub>R</sub></span>. The two children need not be the same size, so the larger child gets more weight. Do not use (G<sub>L</sub> + G<sub>R</sub>) / 2. Example: n = 100, n<sub>L</sub> = 98 and G<sub>L</sub> = 0, n<sub>R</sub> = 2 with one of each class so G<sub>R</sub> = 0.5. An equal average is (0 + 0.5) / 2 = 0.25. The weighted score is (98/100)(0) + (2/100)(0.5) = 0.01. Almost every row is in the pure child, so the cut is clean. A smaller score is a cleaner cut. <b>中文。</b> 一刀切開左右兩組之後，條式計嘅係成個切法嘅平均不純度。n<sub>L</sub>、n<sub>R</sub> 係左右兩邊各有幾多筆，加埋等於 n。G<sub>L</sub>、G<sub>R</sub> 係左右各自嘅 Gini。K 係類別數目。左右人數唔一定一樣，大組要佔重啲，所以乘 n<sub>L</sub>/n 同 n<sub>R</sub>/n，唔好將 (G<sub>L</sub> + G<sub>R</sub>) 除 2。例子：100 筆切成左邊 98 筆全屬同一類（G<sub>L</sub> = 0），右邊 2 筆一半一半（G<sub>R</sub> = 0.5）。唔加權會變成 0.25；按比例加權係 (98/100)(0) + (2/100)(0.5) = 0.01。98% 嘅數據喺純淨嗰邊，成個切法已經好乾淨。數值愈細，呢一刀切得愈乾淨。"),
+        item(W.w72, 12, "<b>Candidate A, the cut X[1] ≤ a.</b> The parent has 100 rows. This is the split that scores 0.4737.<br><b>True side (left):</b> counts = [45, 50]. Sample size n<sub>L</sub> = 45 + 50 = 95. Class shares p<sub>0</sub> = 45/95 and p<sub>1</sub> = 50/95.<span class=\"formula\">G<sub>L</sub> = 1 − [ (45/95)<sup>2</sup> + (50/95)<sup>2</sup> ]<br>= 1 − (2025 + 2500) / 9025<br>= 1 − 4525/9025<br>= 4500/9025 ≈ 0.499</span><b>False side (right):</b> counts = [5, 0]. Sample size n<sub>R</sub> = 5 + 0 = 5. Every row is class 0, so p<sub>0</sub> = 1 and p<sub>1</sub> = 0. G<sub>R</sub> = 1 − (1<sup>2</sup> + 0<sup>2</sup>) = 0.<span class=\"formula\">Weighted G = (95/100)(0.499) + (5/100)(0)<br>≈ 0.95 × 0.498615 + 0<br>= 0.4737</span>The 0.499 is 4500/9025 rounded. The weighted score uses the unrounded value, 4500/9025 ≈ 0.498615, and (95/100) × 0.498615 = 0.4737. The lecture’s other cut scores 0.2995, which is lower, so that cut is cleaner.<br><b>中文。</b> Candidate A 就係切喺 X[1] ≤ a。True 邊（左邊）counts = [45, 50]，n<sub>L</sub> = 45 + 50 = 95，p<sub>0</sub> = 45/95，p<sub>1</sub> = 50/95。G<sub>L</sub> = 1 − [(45/95)<sup>2</sup> + (50/95)<sup>2</sup>] = 1 − (2025 + 2500)/9025 = 1 − 4525/9025 = 4500/9025 ≈ 0.499。False 邊（右邊）counts = [5, 0]，n<sub>R</sub> = 5，全部都係 Class 0，所以 p<sub>0</sub> = 1、p<sub>1</sub> = 0，G<sub>R</sub> = 1 − (1<sup>2</sup> + 0<sup>2</sup>) = 0。Weighted G = (95/100)(0.499) + (5/100)(0) ≈ 0.95 × 0.498615 + 0 = 0.4737。0.499 係 4500/9025 四捨五入；加權用未四捨五入嘅 0.498615，先至得到 0.4737。", { wide: true }),
         item(W.w72, 14, "Stop before every leaf is tiny, or the tree fits noise. The leaf label is the majority, a 0.5 cutoff when there are two classes, and the probability is the class share. Drop a new row down the tree. Score with accuracy, precision, recall, and F1 (slides 13–16)."),
         item(W.w72, 18, "<b>Pre-prune</b> with depth, leaf count, or a minimum number of rows. <b>Post-prune</b> by minimising R(T) + α × (number of leaves). α = 0 keeps the full tree. A very large α leaves one node (slides 17–18)."),
         item(W.w72, 21, "A regression tree stores the mean in the leaf and uses MSE. A small tree is easy to explain and usually needs no scaling. A deep tree fits noise, can change when the sample changes, and the greedy search can miss a better tree (slides 20–21).")
@@ -539,7 +555,7 @@ function render(week) {
       const chip = it.q
         ? "<button type=\"button\" class=\"chip\" data-file=\"" + W.paper + "\" data-page=\"" + it.q + "\">" + it.chip + "</button>"
         : "";
-      const button = "<button type=\"button\" class=\"hit\" data-file=\"" + it.file + "\" data-page=\"" + it.page + "\">" + it.html + "</button>";
+      const button = "<button type=\"button\" class=\"hit" + (it.wide ? " span-all" : "") + "\" data-file=\"" + it.file + "\" data-page=\"" + it.page + "\">" + it.html + "</button>";
       parts.push(chip ? "<div class=\"row\">" + button + chip + "</div>" : button);
     });
     if (week.id === "w5" && block.h.indexOf("7.") === 0) parts.push(rmseTable);
