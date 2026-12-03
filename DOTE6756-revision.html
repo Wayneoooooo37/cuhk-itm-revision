@@ -119,6 +119,7 @@
     padding: 12px 14px 6px;
     background: #f8fafc;
   }
+  .span-all { column-span: all; }
   .sheet h2 {
     background: #500778;
     color: #fff;
@@ -193,7 +194,8 @@
     .sheet { width: auto; border: 0; }
     .banner, .sheet h2, th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .banner h1 { font-size: 16pt; }
-    .cols { column-count: 2; }
+    .cols { column-count: 2; column-fill: auto; height: auto; }
+    .sheet, .cols, .banner { break-inside: auto; page-break-inside: auto; }
     button.hit, .hit { background: transparent !important; font-size: 12pt; line-height: 1.22; }
     .sheet h2 { font-size: 11pt; }
   }
@@ -301,32 +303,43 @@ const WEEKS = [
     foot: "DOTE6756 · Linear regression · Page 1 of 1",
     blocks: [
       { h: "1. The wine model", items: [
-        item(W.w5, 4, "Ashenfelter predicts Bordeaux auction prices without tasting. The outcome is the 1990–91 auction price, standing in for quality. The inputs are age and weather: average growing-season temperature, harvest rain, and winter rain (slides 2–4). The data table is on slide 5."),
-        item(W.w5, 6, "<b>One input:</b> <span class=\"f\">yᵢ = β₀ + β₁xᵢ + εᵢ</span>. Here y is log price and x is temperature. β₀ is the fitted log price at 0°C. β₁ is the change in fitted log price per 1°C. After fitting, <span class=\"f\">ŷᵢ = β̂₀ + β̂₁xᵢ</span>.")
+        item(W.w5, 4, "Ashenfelter predicts Bordeaux prices from age and weather (growing-season temperature, harvest rain, winter rain), not by tasting. Outcome: 1990–91 auction price. Data table: slide 5 (slides 2–4)."),
+        item(W.w5, 6, "<b>One input:</b> <span class=\"f\">yᵢ = β₀ + β₁xᵢ + εᵢ</span>. y is log price, x is temperature. β₀ is the fitted log price at 0°C; β₁ is the change per 1°C. Fitted line: <span class=\"f\">ŷᵢ = β̂₀ + β̂₁xᵢ</span>.")
       ]},
-      { h: "2. How the line is fitted, and how it is scored", items: [
-        item(W.w5, 7, "Choose coefficients to minimise the <b>sum of squared errors</b>, also called the residual sum of squares: <span class=\"f\">SSE = Σ(yᵢ − ŷᵢ)²</span>."),
-        item(W.w5, 8, "<b>MAE</b> = (1/n) Σ |yᵢ − ŷᵢ|, in the outcome’s units. <b>MSE</b> = SSE/n, so large misses count more. <b>RMSE</b> = √(SSE/n), back in the outcome’s units."),
-        item(W.w5, 9, "<b>R²</b> = 1 − SSE/SST. SST is the squared error of predicting the mean for every row. R² = 0 means no gain on that baseline, R² = 1 is a perfect fit, and a negative R² is worse than the mean. Compare models with RMSE, and read MAE and R² beside it (slide 10).")
+      { h: "2. SST, SSR, SSE, and R²", items: [
+        item(W.w5, 7, "Fit by minimising <b>SSE</b> (sum of squared errors), also called RSS: <span class=\"f\">SSE = Σ(yᵢ − ŷᵢ)²</span>. That is the gap from each actual value to the fitted line."),
+        item(W.w5, 9, "<b>SST = SSR + SSE.</b> <b>SST</b> = Σ(yᵢ − ȳ)² is the total gap from the mean, the error of predicting the mean for every row. <b>SSR</b> (also ESS) = Σ(ŷᵢ − ȳ)² is the gap from the fitted values to the mean, the variation the line explains. <b>SSE</b> is the variation the line does not explain."),
+        item(W.w5, 9, "A closer fit raises SSR’s share of SST and shrinks SSE. <b>R²</b> = SSR/SST = 1 − SSE/SST. Closer to 1 means more of the variation is explained. R² = 0 is no gain on the mean, R² = 1 is a perfect fit, and a negative R² is worse than the mean."),
+        item(W.w5, 8, "<b>MAE</b> = (1/n) Σ|yᵢ − ŷᵢ|, in the outcome’s units. <b>MSE</b> = SSE/n, so large misses count more. <b>RMSE</b> = √(SSE/n), back in the outcome’s units. Compare models with RMSE, and read MAE and R² beside it (slide 10).")
       ]},
-      { h: "3. Several predictors, and new rows", items: [
-        item(W.w5, 12, "<b>Multiple regression:</b> <span class=\"f\">yᵢ = β₀ + β₁xᵢ₁ + … + βₖxᵢₖ + εᵢ</span>. Further candidates include harvest rain, winter rain, age in 1990, and the population of France (slide 11)."),
-        item(W.w5, 13, "Training R² climbs and then stalls: AGST 0.44; plus harvest rain 0.71; plus age 0.79; plus winter rain 0.83; plus population still 0.83."),
-        item(W.w5, 14, "Fit on the training rows. Choose predictors and the penalty with validation data or cross-validation. Report RMSE, MAE, and optionally R² once on an untouched test set. A higher training R² does not establish better performance on new rows.")
+      { h: "3. Covariance, correlation, and R²", items: [
+        item(W.w5, 6, "<b>Cov(X, Y)</b> = 1/(n−1) Σ(xᵢ − x̄)(yᵢ − ȳ), or divide by n. It records whether the two variables move together or in opposite directions. It keeps units and has no fixed range: metres times HKD, and measuring X in centimetres multiplies the number by 100."),
+        item(W.w5, 6, "<b>Pearson r</b> = Cov(X, Y)/(sₓ sᵧ). Dividing by the two standard deviations cancels the units and places r between −1 and +1."),
+        item(W.w5, 6, "In a one-predictor line with an intercept, <b>R² = r²</b>. The chain is covariance (direction, still in the original units), then r (standardised), then R² (the share of variation explained, usually computed as 1 − SSE/SST).")
       ]},
-      { h: "4. Curves, interactions, and too many inputs", items: [
-        item(W.w5, 15, "<b>Interaction:</b> <span class=\"f\">y = β₀ + β₁x₁ + β₂x₂ + β₃x₁x₂ + ε</span>. The slope of x₁ is then β₁ + β₃x₂, so it is no longer constant. <b>Polynomials:</b> <span class=\"f\">y = β₀ + β₁x + β₂x² + β₃x³ + … + ε</span> are still fitted by least squares."),
-        item(W.w5, 16, "<b>High dimension:</b> very many features, sometimes more features than rows. A high training R² can still be overfitting. The model looks strong on the rows used to build it and weak on rows it has not seen.")
+      { h: "4. Several predictors, and new rows", items: [
+        item(W.w5, 12, "<b>Multiple regression:</b> <span class=\"f\">yᵢ = β₀ + β₁xᵢ₁ + … + βₖxᵢₖ + εᵢ</span>. Also harvest rain, winter rain, age in 1990, and the population of France (slide 11)."),
+        item(W.w5, 13, "Training R²: AGST 0.44; plus harvest rain 0.71; plus age 0.79; plus winter rain 0.83; plus population still 0.83."),
+        item(W.w5, 14, "Fit on training. Choose predictors and the penalty on validation. Score the chosen model once on the test set. A higher training R² is not evidence on new rows.")
       ]},
-      { h: "5. Controlling which predictors stay", items: [
-        item(W.w5, 17, "<b>Best subset</b> fits all 2ᵖ combinations. <b>Forward</b> starts empty and adds one predictor at a time, so it can miss a group that works only together. <b>Backward</b> starts full and removes one at a time; the full model can be slow or unstable."),
+      { h: "5. Curves, interactions, and which predictors stay", items: [
+        item(W.w5, 15, "<b>Interaction:</b> <span class=\"f\">y = β₀ + β₁x₁ + β₂x₂ + β₃x₁x₂ + ε</span>, so the slope of x₁ is β₁ + β₃x₂. <b>Polynomials</b> <span class=\"f\">y = β₀ + β₁x + β₂x² + … + ε</span> are still least squares. <b>High dimension:</b> many features, sometimes more than rows, can still overfit (slide 16)."),
+        item(W.w5, 17, "<b>Best subset</b> tries all 2ᵖ models. <b>Forward</b> adds one at a time and can miss a group that only works together. <b>Backward</b> starts full; that full model can be slow or unstable."),
         item(W.w5, 18, "Forward example: add study hours, then the better of sleep and nutrition, then test the last variable. Backward: start with all three, drop the one whose removal cuts validation RMSE the most, and stop when no removal helps."),
-        item(W.w5, 19, "Fit each candidate on the training data, compare RMSE on the same validation data, keep the subset with the lowest validation RMSE, and evaluate that chosen model once on the test set.")
+        item(W.w5, 19, "Fit each candidate on training, keep the lowest validation RMSE, and score it once on the test set.")
       ]},
-      { h: "6. Ridge and LASSO", items: [
-        item(W.w5, 21, "<b>Ridge</b> minimises <span class=\"f\">SSE + α Σ βⱼ²</span>. The penalty is the squared size of the coefficients, excluding the intercept in the usual statement of the sum over predictors. α = 0 is ordinary least squares. A larger α shrinks coefficients toward zero without setting them exactly to zero."),
-        item(W.w5, 22, "<b>LASSO</b> minimises <span class=\"f\">SSE + α Σ |βⱼ|</span>. A larger α can set some coefficients exactly to zero, so it also selects variables."),
-        item(W.w5, 23, "Both shrink large coefficients, and a larger α strengthens that shrinkage. Prefer LASSO when many features are irrelevant or redundant. Prefer Ridge when most features contribute. The shrinkage adds bias on the training data in exchange for lower variance (slide 20).")
+      { h: "6. How a penalty controls complexity", items: [
+        item(W.w5, 21, "<b>Ridge</b> minimises <span class=\"f\">SSE + α Σ βⱼ²</span>, not the intercept. α = 0 is ordinary least squares. Increasing α penalises the model more and reduces the size of the coefficients without eliminating them."),
+        item(W.w5, 22, "<b>LASSO</b> minimises <span class=\"f\">SSE + α Σ |βⱼ|</span>. α = 0 is ordinary least squares. A larger α puts more weight on the penalty, encourages smaller coefficients, and can set some exactly to zero."),
+        item(W.w5, 23, "<b>Similarity: shrinkage.</b> Both penalise large coefficient magnitudes, and increasing α strengthens that penalty."),
+        item(W.w5, 23, "<b>Difference.</b> LASSO can shrink coefficients to exactly zero. Ridge reduces them until they are very close to zero, but not necessarily to zero."),
+        item(W.w5, 23, "<b>Which to use.</b> LASSO when the data have many irrelevant or redundant features. Ridge when most features are relevant and contribute to the prediction."),
+        item(W.w5, 20, "<b>Training RMSE rises.</b> With no penalty, weights can chase every training point, including noise, so training RMSE is low. A penalty holds the weights down. The fit is flatter and sits farther from noisy points, so training RMSE rises, and so does bias."),
+        item(W.w5, 20, "<b>Variance falls.</b> Variance is how far the fit jumps when the training sample changes. Unpenalised weights can swing, for example from +50 to −20. Shrunk weights cannot jump on a little noise, so a new sample gives a steadier prediction."),
+        item(W.w5, 20, "<b>Test error</b> = Bias² + Variance + irreducible noise. Training RMSE tracks how closely the model memorises the training rows, and it usually rises after a penalty. Test RMSE tracks Bias² + Variance. When the fall in variance exceeds the rise in Bias², test RMSE falls (slide 20).")
+      ]},
+      { h: "7. Reading training RMSE against test RMSE", items: [
+        item(W.w5, 20, "A slightly higher <b>training RMSE</b> is accepted in order to <b>reduce variance</b>: the fit is less sensitive to noise and to which sample was drawn. Test RMSE, and cross-validation RMSE, can then be lower and more stable.")
       ]}
     ]
   },
@@ -335,11 +348,10 @@ const WEEKS = [
     tab: "W6 KNN",
     file: W.w6,
     title: "Week 6 · K-nearest neighbour",
-    sub: "Classification, the ECU churn task, distance, and the vote.",
+    sub: "Classification, the ECU churn task, distance, the vote, and a Kwai retention example.",
     foot: "DOTE6756 · K-nearest neighbour · Page 1 of 1",
     blocks: [
-      { h: "1. Classification, and a one-line recap of penalties", items: [
-        item(W.w6, 4, "<b>Elastic net</b> mixes the two penalties: <span class=\"f\">SSE + α[(1 − λ) Σ βⱼ² + λ Σ |βⱼ|]</span>. Use it when predictors move together and you want both shrinkage and selection. Ridge still suits “most features matter”. LASSO still suits “many features are irrelevant” (slides 2–4)."),
+      { h: "1. Classification", items: [
         item(W.w6, 6, "<b>Classification</b> is supervised learning with a categorical target: a good or bad mortgage, disease or no disease, a threat or an ordinary payment. A <b>lazy</b> learner stores the training rows and does not build a model first. KNN is lazy. An <b>eager</b> learner builds a model first: logistic regression, trees, neural nets.")
       ]},
       { h: "2. The ECU question the algorithm has to answer", items: [
@@ -347,20 +359,40 @@ const WEEKS = [
         item(W.w6, 11, "One row is a customer on a prediction date. Inputs: days since the last booking, booking count, and volume over the previous 10 weeks. Y = 1 if there is no booking in the next 60 days, and Y = 1 is the event to catch. Estimate P(Y = 1 | X). Customer X is 45 days, 2 bookings, and 8 m³. Recency alone cannot separate the look-alike customers on slide 10.")
       ]},
       { h: "3. The algorithm and the distance", items: [
-        item(W.w6, 12, "<b>Steps:</b> choose k; measure the distance from the new row to every training row; keep the k nearest; assign the majority class; repeat on the validation rows; then score the accuracy."),
+        item(W.w6, 12, "<b>K-nearest neighbour</b> finds the K closest training points to a new point, then assigns that point the label of the majority class among those neighbours."),
+        item(W.w6, 12, "<b>Steps.</b> (1) Choose K, the number of nearest neighbours used for the prediction. (2) Calculate the distance from the new point to every training point. (3) Select the K nearest. (4) Assign the majority class to the new point. (5) Repeat steps 2 to 4 for every point in the validation data. (6) Evaluate the accuracy."),
         item(W.w6, 13, "<b>Euclidean distance</b> between (x₁,…,xₚ) and (u₁,…,uₚ) is the square root of Σ(xⱼ − uⱼ)². Standardise first, using the training mean and the training standard deviation, so a large-range feature does not dominate.")
       ]},
       { h: "4. A majority vote and a distance-weighted vote can disagree", items: [
         item(W.w6, 14, "Slides 14–15 are the picture of a new point and its neighbours. The arithmetic is on slide 16."),
         item(W.w6, 16, "New point (0.0500, 0.2500). Neighbour A is class Z and very close. B and C are class Y and farther. <b>Unweighted:</b> Y wins, 2 votes to 1. <b>Weighted</b> by 1/distance: weight(Z) ≈ 227.63 and weight(Y) ≈ 36.58, so Z wins and the estimated P(Z) is about 86.2%.")
       ]},
-      { h: "5. Choosing k, and more than two classes", items: [
-        item(W.w6, 17, "A small k can overfit, because one noisy neighbour can decide the label. A large k smooths local structure away. Try a range of k on validation or cross-validation. An odd k avoids a tie when votes are unweighted."),
-        item(W.w6, 18, "For several classes, assign the class with the most votes among the k neighbours. The share of neighbours in each class is the probability estimate.")
+      { h: "5. Choosing k", items: [
+        item(W.w6, 17, "A small k can overfit, because one noisy neighbour can decide the label. A large k smooths local structure away. Try a range of k on validation or cross-validation. An odd k avoids a tie when votes are unweighted.")
       ]},
-      { h: "6. Customer X, and what KNN costs", items: [
+      { h: "6. Two outputs: a class, and a probability", items: [
+        item(W.w6, 18, "<b>Class prediction.</b> After the K nearest neighbours are found, count the votes for each class and assign the new point to the class with the most votes."),
+        item(W.w6, 18, "<b>Probability estimates.</b> The same K neighbours also give a probability. The proportion of those neighbours in each class is the estimated probability of that class. KNN does this for two classes and for more than two.")
+      ]},
+      { h: "7. Customer X, and what KNN costs", items: [
         item(W.w6, 19, "With k = 5, three of the five nearest historical customers made no booking. Estimated P(Y = 1 | X) = 3/5 = 60%. The majority vote predicts no booking in the next 60 days."),
         item(W.w6, 20, "<b>Advantage:</b> simple, and it assumes no particular formula for the boundary. <b>Disadvantage:</b> almost all the work happens when a new row arrives. Brute-force search grows with rows times features, and in a high dimension the distances become less informative.")
+      ]},
+      { h: "8. Worked example: who stays active on Kwai", items: [
+        item(W.w6, 11, "The notebook asks whether 28 days of viewing and commenting can predict activity in a later 7-day window. That window is days t+28 through t+34, about a month after the input period ends. <b>Retained (1)</b> means active in that window. Inactive (0) does not mean the user has left for good. There are 2,000 users, one row each. The seven inputs are minutes on hot/discover video, follow video, follow live, nearby video, nearby live, and the comment area, plus the count of comments. <b>user_id is not an input.</b> Retained is the positive class, so precision, recall, and F1 below are about retained users."),
+        item(W.w6, 17, "Split once, before exploring: <b>1,600 training users (80%)</b> and <b>400 test users (20%)</b>. Stratifying keeps roughly the same retained/inactive mix in both sets. It does not force the classes to be 50/50. Five-fold cross-validation stays inside the 1,600: each round fits on 1,280 and scores 320. The 400 test users never enter those rounds. A random split of users estimates performance on similar users. Forecasting a later calendar period would need dates and a time-based split.")
+      ]},
+      { h: "9. Why distance needs a training-only scale", items: [
+        item(W.w6, 13, "Squared Euclidean distance adds up squared gaps. A 10-minute gap contributes 100. A gap of 1 comment contributes 1. The larger number is the unit, not evidence that minutes matter more. <b>Standardise</b> with <span class=\"f\">(value − training mean) / training SD</span>. A viewing time of 150, with training mean 100 and SD 50, becomes 1. The retention label is not scaled."),
+        item(W.w6, 13, "Put the scaler and KNN in one pipeline, in that order. <b>Uniform weights</b> give every neighbour one vote. <b>p = 2</b> is Euclidean distance. Each cross-validation round learns the mean and SD from its own 1,280 fitting users and applies those values to its 320 held-out users. It does not learn the scale from all 1,600 before the search. After k is chosen, refit on all 1,600. The test rows are passed in their original units. The saved training scaler transforms them. Do not scale the test rows in a separate step.")
+      ]},
+      { h: "10. Choosing k against a majority rule", items: [
+        item(W.w6, 17, "The training set has <b>1,069 retained and 531 inactive</b> users. A majority rule predicts retained for everyone. Its accuracy is about 1,069 / 1,600 = <b>66.8%</b>. It never flags an inactive user. For the retained class, recall is 1 and precision is the retained share, so <span class=\"f\">F1 ≈ 2 × 0.668 / (1 + 0.668) = 0.80</span>. F1 does not use true negatives, so a high retained F1 can coexist with finding no inactive users. Accuracy and the confusion matrix are the check."),
+        item(W.w6, 17, "Candidates are k = 1, 3, 5, 7, 11, 15, 21, 31, 51, 71, and 101. Each k gets five retained-class F1 scores, one per fold. <b>Keep the k with the highest average.</b> A larger k is not automatically better. Here <b>k = 101</b> wins, mean CV F1 <b>0.8061</b>, against <b>0.7690 for k = 5</b>. k = 5 sits below the 0.80 majority-rule reference. The selected score is only a little above that reference. 101 is best for this split, not a universal answer. <b>Do not change k after seeing the test set.</b>")
+      ]},
+      { h: "11. What the held-out users showed", items: [
+        item(W.w6, 18, "With equal votes, <b>P(retained)</b> is the fraction of the k neighbours whose label is 1. Three retained neighbours out of five give probability 0.6 and the label retained. The selected model uses <b>101 neighbours</b>, not 5. On the 400 test users, KNN F1 is <b>0.8013</b> and the majority rule is <b>0.8006</b>, a gap of about 0.0007. Accuracy is <b>69.25% versus 66.75%</b>, which is 10 extra correct predictions out of 400."),
+        item(W.w6, 18, "The test confusion matrix, with inactive as the negative class, is <b>TN 29, FP 104, FN 19, TP 248</b>. Retained precision = 248 / (248 + 104) = <b>0.7045</b>. Retained recall = 248 / (248 + 19) = <b>0.9288</b>. F1 = 496 / 619 = <b>0.8013</b>. Accuracy = (248 + 29) / 400 = <b>0.6925</b>. The model still calls 104 of the 133 inactive users retained. The high recall of retained users is paired with weak detection of inactivity. The gain over “everyone stays” is modest, and the predictions do not say what causes a user to stay.")
       ]}
     ]
   },
@@ -372,9 +404,10 @@ const WEEKS = [
     sub: "File W7-1. Log-odds, a cutoff, and the same ECU customer.",
     foot: "DOTE6756 · Logistic regression · Page 1 of 1",
     blocks: [
-      { h: "1. What changes relative to a straight-line regression", items: [
-        item(W.w71, 6, "Linear regression predicts a continuous Y. Logistic regression predicts which class a new row belongs to. The inputs may be categorical, continuous, or both. The class may be binary or one of several."),
-        item(W.w71, 7, "<b>Two steps.</b> First estimate p = P(Y = 1 | X). Then apply a cutoff. At 0.5, predict class 1 when p is at least 0.5.")
+      { h: "1. Logistic regression versus linear regression", items: [
+        item(W.w71, 6, "<b>Linear regression.</b> The inputs may be categorical, continuous, or a mixture of the two. The aim is the value of a <b>continuous</b> Y for a new record, such as a price."),
+        item(W.w71, 6, "<b>Logistic regression.</b> The inputs may be the same mixture. The aim is which class a new observation belongs to, and that class is <b>discrete</b>: one of two classes, or one of several. A mortgage that is good or bad, disease or no disease, and a threat or an ordinary payment are binary. More than two labels is the multiple-class case."),
+        item(W.w71, 7, "<b>Two steps.</b> First estimate the probability of the class, p = P(Y = 1 | X). Then apply a cutoff. At 0.5, predict class 1 when p is at least 0.5, and class 0 otherwise.")
       ]},
       { h: "2. Odds, logit, and the probability curve", items: [
         item(W.w71, 9, "A linear score β₀ + β₁X₁ + … is not guaranteed to fall between 0 and 1, so it is not used as the probability. <b>Odds</b> = p / (1 − p), which are positive. The <b>logit</b> is log(p / (1 − p)), and that is what the model treats as linear in the inputs."),
@@ -497,6 +530,7 @@ function render(week) {
   const sheet = document.getElementById("sheet");
   const parts = [];
   const matrix = "<div class=\"hit\" role=\"button\" tabindex=\"0\" data-file=\"" + W.w4 + "\" data-page=\"44\"><table><tr><th></th><th>Predicted negative (0)</th><th>Predicted positive (1)</th></tr><tr><th>Actual negative (0)</th><td>True negative</td><td>False positive, Type I</td></tr><tr><th>Actual positive (1)</th><td>False negative, Type II</td><td>True positive</td></tr></table></div>";
+  const rmseTable = "<div class=\"hit span-all\" role=\"button\" tabindex=\"0\" data-file=\"" + W.w5 + "\" data-page=\"14\"><table><tr><th>Situation</th><th>Training RMSE</th><th>Test RMSE</th><th>Reading</th><th>What to do</th></tr><tr><th>Good fit</th><td>Low</td><td>Low, a little above training</td><td>Healthy. It generalises.</td><td>The model learned the pattern rather than the noise. Use it, or tune it lightly.</td></tr><tr><th>Overfitting</th><td>Very low</td><td>Much higher</td><td>It memorised the training rows.</td><td>Too complex, or too many variables. Drop variables, strengthen Ridge or LASSO, use a shallower tree, or raise k in KNN.</td></tr><tr><th>Underfitting</th><td>High</td><td>High, and close to training</td><td>Too simple to learn the pattern.</td><td>Too few features, or the penalty is too strong. Add useful features, ease the penalty, or use a more flexible model.</td></tr><tr><th>Test below training</th><td>Higher</td><td>Lower</td><td>Unusual. Luck, or a limit on training.</td><td>The test rows may be easier, or training used a strong penalty or dropout. Check with cross-validation. Do not treat this as the usual case.</td></tr></table></div>";
   parts.push("<header class=\"banner\"><h1>" + week.title + "</h1><p>" + week.sub + "</p></header><div class=\"cols\">");
   week.blocks.forEach(function (block) {
     parts.push("<h2>" + block.h + "</h2>");
@@ -508,8 +542,9 @@ function render(week) {
       const button = "<button type=\"button\" class=\"hit\" data-file=\"" + it.file + "\" data-page=\"" + it.page + "\">" + it.html + "</button>";
       parts.push(chip ? "<div class=\"row\">" + button + chip + "</div>" : button);
     });
+    if (week.id === "w5" && block.h.indexOf("7.") === 0) parts.push(rmseTable);
   });
-  parts.push("</div><footer class=\"sheet-foot\"><span>" + week.foot.replace(" · Page 1 of 1", "") + "</span><span>Page 1 of 1</span></footer>");
+  parts.push("</div><footer class=\"sheet-foot\"><span>" + week.foot.replace(" · Page 1 of 1", "") + "</span></footer>");
   sheet.innerHTML = parts.join("");
 }
 
